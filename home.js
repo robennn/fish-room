@@ -1,0 +1,106 @@
+import { roomRoutine, roomPlan } from './room-routine.js';
+import { careValues } from './room-values.js';
+
+const url = 'https://injmrbbwmrglqlfttxve.supabase.co', apikey = 'sb_publishable_E14d1NdLTWl9XDgv0YQwPA_4zq06mEC';
+const $ = id => document.getElementById(id);
+const clock = at => new Date(at + 28800000).toISOString().slice(11,16);
+const live = {
+  voice: ['voice','在准备语音'], chat: ['chat','在桌边想给你的回复'],
+  diary: ['diary','正在写日记'], cover: ['voice','正在制作翻唱'], company: ['chat','还在桌边陪你'],
+};
+const scenes = ['reading','tea','rest','chat','voice','diary'];
+const fields = {fullness:'饱腹度',energy:'精力',mood:'心情',hygiene:'清洁度',longing:'思念值',inspiration:'灵感'};
+let session, data, offset, image, timer, busy = false, message, lastPlan;
+const bars = {};
+for (const [key,label] of Object.entries(fields)) {
+  const cell = document.createElement('div'), line = document.createElement('label');
+  const value = document.createElement('span'), bar = document.createElement('progress');
+  bar.max = 100; bar.id = 'bar-' + key; line.htmlFor = bar.id;
+  line.append(label,value); cell.append(line,bar); $('stats').append(cell);
+  bars[key] = {value,bar};
+}
+function render() {
+  const at = Date.now()+offset;
+  const stats = careValues({bond:data.local+data.remote,chat:data.chat,pat:data.pat},at);
+  const current = roomRoutine(at,true);
+  const recent = data.seen > 0 && at-data.seen < 75000;
+  const task = recent && live[data.live];
+  const index = scenes.indexOf(task ? task[0] : current.scene);
+  $('atlas').style.transform = 'translate(' + (-index%3*100/3) + '%, ' + (-Math.floor(index/3)*50) + '%)';
+  $('clock').textContent = clock(at);
+  $('origin').textContent = task ? '实时活动' : '小屋日常';
+  $('activity').textContent = task ? task[1] : current.title;
+  $('detail').textContent = task ? '等忙完了，再接着做手边的小事。' : current.description;
+  $('bond').textContent = 'Lv.' + stats.level + '　亲密度 ' + stats.bond + ' / ' + stats.nextBond;
+  $('status').textContent = (recent ? '电脑已连接' : '电脑暂未同步，按作息显示') + ' · 北京时间';
+  for (const [key,{value,bar}] of Object.entries(bars)) {
+    value.textContent = stats[key]; bar.value = stats[key];
+  }
+  if (lastPlan !== current.until) {
+    lastPlan = current.until;
+    $('plan').replaceChildren(...roomPlan(at,true).map(item=>{
+      const row = document.createElement('div'), time = document.createElement('time');
+      row.className = 'item'; time.textContent = clock(item.since); row.append(time,item.title); return row;
+    }));
+  }
+}
+async function api(route, body) {
+  const headers = {apikey};
+  if (body) headers['Content-Type'] = 'application/json';
+  if (session && !route.startsWith('/auth/')) headers.Authorization = 'Bearer ' + session.access_token;
+  const res = await fetch(url+route,{headers,method:body?'POST':'GET',body:body && JSON.stringify(body),
+    redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)});
+  if (!res.ok) throw new Error(route.startsWith('/auth/') ? '登录失败，请检查账号和密码或重新登录。' :
+    res.status === 403 ? '当前账号没有小屋权限。' : '暂时无法同步，请检查网络或小屋配置。');
+  return route.startsWith('/storage/') ? res.blob() : res.json();
+}
+async function visit(pat = false) {
+  if (busy || !session) return;
+  busy = $('head').disabled = $('pat').disabled = true;
+  try {
+    if (session.expires_at * 1000 < Date.now()+60000) {
+      session = await api('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token});
+    }
+    data = await api('/rest/v1/rpc/fish_visit',{do_pat:pat});
+    offset = data.now - Date.now();
+    render();
+    $('login').hidden = true; $('home').hidden = $('exit').hidden = false;
+    $('notice').textContent = '';
+    if (pat) {
+      const rest = ['sleep','nap'].includes(roomRoutine(data.now,true).id);
+      $('reply').textContent = data.rewarded ? (rest ? '唔……蹭蹭你的手。' : '嘿嘿，再靠近一点。') + ' ♡ +1' : '头发要揉乱啦，等一会儿再来嘛。';
+      clearTimeout(message); message = setTimeout(()=>{ $('reply').textContent=''; },4000);
+    }
+    if (!image) {
+      const blob = await api('/storage/v1/object/authenticated/fish-home/room-atlas.png');
+      image = URL.createObjectURL(blob);
+      $('atlas').src = image; $('atlas').hidden = false;
+    }
+  } catch (e) {
+    $('notice').textContent = data && !image ? '插画暂未加载，请检查私有存储。' :
+      (data ? '显示上次记录。' : '') + (e.name === 'Error' ? e.message : '网络连接中断，请稍后重试。');
+  } finally { busy = $('head').disabled = $('pat').disabled = false; }
+}
+$('login').onsubmit = async event => {
+  event.preventDefault();
+  $('enter').disabled = true;
+  $('notice').textContent = '正在开门…';
+  try {
+    session = await api('/auth/v1/token?grant_type=password',{email:$('email').value.trim(),password:$('password').value});
+    await visit();
+    if (data) timer = setInterval(()=>{ if (!document.hidden) visit(); },30000);
+    else session = null;
+  } catch { $('notice').textContent = '开门失败，请检查网络、邮箱或密码。'; }
+  finally { $('password').value = ''; $('enter').disabled = false; }
+};
+$('head').onclick = $('pat').onclick = ()=>visit(true);
+$('exit').onclick = async () => {
+  clearInterval(timer);
+  $('home').hidden = true;
+  if (image) URL.revokeObjectURL(image);
+  try {
+    await fetch(url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey,Authorization:'Bearer '+session.access_token},
+      signal:AbortSignal.timeout(3000),redirect:'error'});
+  } finally { location.reload(); }
+};
+document.addEventListener('visibilitychange',()=>{ if (!document.hidden && data) visit(); });

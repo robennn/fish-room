@@ -1,0 +1,75 @@
+// Stable fictional room arrangements. No timers, model calls or real media playback.
+const MINUTE = 60000, ZONE = 8 * 3600000;
+const activity = (activityId, scene, title, description, pause) => ({ activityId, scene, title, description, pause });
+const activities = {
+  breakfast: activity('breakfast', 'tea', '慢慢吃早饭', '热乎乎的早餐，还有一小杯茶。', '放下勺子，听你说。'),
+  lunch: activity('lunch', 'tea', '给自己盛了碗午饭', '坐到窗边，一口一口把肚子填饱。', '把碗往旁边挪挪，听你说。'),
+  dinner: activity('dinner', 'tea', '在暖灯下吃晚饭', '给自己留了一碗热汤，慢慢喝。', '吹吹汤，抬头听你说。'),
+  wash: activity('wash', 'rest', '洗漱，换上软睡衣', '把毛巾叠好，洗掉一天的困倦。', '擦擦手，听你说。'),
+  sleep: activity('sleep', 'rest', '窝在被子里休息', '灯光留得很轻，先把今天的小事交给梦。', '从被子里探出头，轻轻听你说话。'),
+  morningTea: activity('morning-tea', 'tea', '捧着热茶慢慢醒过来', '杯沿暖暖的，先给清晨留一点不着急的时间。', '把茶杯放稳，先抬头听你说。'),
+  warmCup: activity('warm-cup', 'tea', '用热乎乎的杯子暖手', '掌心贴着杯壁，在窗边坐得松松软软。', '捧着杯子转过来，给你留一个位置。'),
+  refill: activity('refill-tea', 'tea', '给茶杯续一点温水', '把杯子照顾得暖暖的，连时间也慢下来。', '把杯子轻轻搁好，先陪你聊。'),
+  stretch: activity('stretch', 'rest', '伸个懒腰，松一松肩膀', '窝了好一会儿，给自己留一点轻轻舒展开的空隙。', '伸懒腰伸到一半，先转过来听你说。'),
+  window: activity('window-break', 'rest', '抱着靠垫看一会儿窗外', '不急着做什么，给脑袋留一点安静的空白。', '把靠垫抱好，转过来陪你聊。'),
+  book: activity('read-book', 'reading', '在窗边翻书', '书页翻得很慢，喜欢的地方可以多停一会儿。', '把书页夹好，先抬头陪你聊。'),
+  comic: activity('read-comic', 'reading', '抱着一本漫画慢慢翻', '在舒服的位置窝好，给自己留一段轻松的时间。', '用书签夹住漫画，先把注意力留给你。'),
+  reread: activity('reread-page', 'reading', '把喜欢的书页再翻一遍', '这一页还舍不得翻过去，就多待一小会儿。', '把书合到书签那页，先听你说。'),
+  bookmarks: activity('sort-bookmarks', 'chat', '在桌边整理小书签', '把散在手边的书签和便签归到一起，让桌面清清爽爽。', '把小书签叠好，先坐过来陪你。'),
+  tidy: activity('tidy-desk', 'chat', '把桌边的小东西归整齐', '笔和纸都找回自己的位置，桌边也留出一小块空地方。', '把手里的东西放好，先听你说话。'),
+  doodle: activity('little-doodle', 'diary', '趴在桌边画小涂鸦', '随手画几根软软的线条，画得歪一点也没关系。', '把画笔先搁在一边，抬头看看你。'),
+  paper: activity('fold-paper', 'diary', '慢慢折一枚纸书签', '沿着纸角压出小折痕，给下次翻书留一点小心意。', '把折到一半的纸放稳，先陪你说话。'),
+  sketch: activity('sketch-corner', 'diary', '给小屋画一张随手小画', '把喜欢的小角落画在纸上，慢慢添一笔就好。', '把笔盖合上，先转过来听你说。'),
+  music: activity('quiet-music', 'voice', '在小屋里听一会儿轻音乐', '给这一段空闲配一点轻轻的旋律。', '把小屋里的音乐先放轻一点，听你说话。'),
+  hum: activity('hum-melody', 'voice', '轻轻哼一段没名字的小调', '不急着唱完整，只让旋律在心里绕一小圈。', '把没哼完的小调先收起来，专心陪你。'),
+  rhythm: activity('tap-rhythm', 'voice', '跟着心里的旋律轻轻打拍子', '指尖落在桌边，节奏也懒懒的。', '把手指停下来，先听听你的声音。'),
+  nap: activity('nap', 'rest', '在软软的毯子里小憩', '把书签夹好，闭眼歇一小会儿。', '揉揉眼睛，从毯子里探出头来陪你。'),
+  blanket: activity('blanket-break', 'rest', '把毯子拢好，安静窝一会儿', '不赶下一件事，给自己留一点松软的空闲。', '把毯子往旁边挪一点，给你留位置。'),
+  snack: activity('tea-break', 'tea', '给自己留一会儿茶歇', '杯子放在手边，午间的时间也慢一点。', '把杯子轻轻放下，先陪你聊。'),
+  note: activity('little-note', 'diary', '在灯下写两行随手小记', '只是小屋里的纸上片刻，把零零碎碎的念头放好。', '把随手小记先合上，听你讲今天的事。'),
+  wish: activity('wish-note', 'diary', '给小愿望画一个小角标', '在便签边角添一点可爱的线条，留着以后慢慢看。', '把便签夹起来，先把注意力留给你。'),
+};
+
+const schedule = [
+  [0, 420, 'sleep', ['sleep']],
+  [420, 480, 'morning-tea', ['morningTea', 'warmCup', 'refill']],
+  [480, 510, 'wake-up', ['stretch', 'window']],
+  [510, 600, 'morning-book', ['book', 'comic', 'reread']],
+  [600, 630, 'desk-tidy', ['bookmarks', 'tidy']],
+  [630, 690, 'little-craft', ['doodle', 'paper', 'sketch']],
+  [690, 750, 'noon-tea', ['snack', 'warmCup', 'refill']],
+  [750, 780, 'quiet-music', ['music', 'hum', 'rhythm']],
+  [780, 840, 'nap', ['nap']],
+  [840, 870, 'slow-wake', ['stretch', 'blanket', 'warmCup']],
+  [870, 930, 'afternoon-craft', ['paper', 'doodle', 'sketch']],
+  [930, 1020, 'afternoon-book', ['book', 'comic', 'reread']],
+  [1020, 1080, 'window-break', ['window', 'warmCup', 'refill']],
+  [1080, 1140, 'evening-music', ['music', 'hum', 'rhythm']],
+  [1140, 1200, 'evening-book', ['comic', 'reread', 'book']],
+  [1200, 1260, 'evening-craft', ['doodle', 'paper', 'bookmarks']],
+  [1260, 1320, 'quiet-corner', ['blanket', 'window', 'warmCup']],
+  [1320, 1440, 'wind-down', ['note', 'wish', 'sketch']],
+];
+// Split only the opening minutes of these slots in the interactive room.
+const careSlots = {
+  'morning-tea': ['breakfast', 20], 'noon-tea': ['lunch', 30],
+  'evening-music': ['dinner', 30], 'quiet-corner': ['wash', 20],
+};
+const hash = text => { let value = 2166136261; for (const ch of text) value = Math.imul(value ^ ch.charCodeAt(0), 16777619); return value >>> 0; };
+export function roomRoutine(at, withCare = false) {
+  const d = new Date(at + ZONE), date = d.toISOString().slice(0, 10), minute = d.getUTCHours() * 60 + d.getUTCMinutes();
+  const [start, end, id, choices] = schedule.find(([from, to]) => minute >= from && minute < to);
+  const selected = activities[choices[hash(`${date}:${id}`) % choices.length]];
+  const midnight = Date.parse(date + 'T00:00:00+08:00');
+  if (withCare && careSlots[id]) {
+    const [name, duration] = careSlots[id], split = midnight + (start + duration) * MINUTE;
+    if (at < split) return { id: name, ...activities[name], kind: 'virtual', since: midnight + start * MINUTE, until: split };
+    return { id, ...selected, kind: 'virtual', since: split, until: midnight + end * MINUTE };
+  }
+  return { id, ...selected, kind: 'virtual', since: midnight + start * MINUTE, until: midnight + end * MINUTE };
+}
+export function roomPlan(at, withCare = false) {
+  const next = []; let cursor = roomRoutine(at, withCare).until;
+  for (let i = 0; i < 3; i++) { const item = roomRoutine(cursor, withCare); next.push(item); cursor = item.until; }
+  return next;
+}
