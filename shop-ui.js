@@ -1,9 +1,10 @@
+import { drawGarden } from './shop-garden.js';
 import { miniature, renderDecor } from './shop-decor.js';
 import { items, decorCatalog, placedDecor } from './room-values.js';
 
 const labels = {energy:'精力',fullness:'饱腹',hygiene:'清洁',inspiration:'灵感',mood:'心情'};
 const catalog = {tea:['🧋',6],cake:['🍰',8],soap:['🫧',8],pencils:['🖍️',12],flowers:['💐',12],whale:['🐳',24]};
-const errors = { owned:'这件家具已经有了。', locked:'还没解锁这件摆设。', busy:'小屋正在同步，稍后再试。', stale:'背包刚有变化，已更新，请重新选择。', claimed:'今天已经领过了。', poor:'贝壳不够啦。', empty:'背包里没有这件礼物。', full:'这件礼物已经有 99 件啦。' };
+const errors = { occupied:'已有一盆花在生长。', watered:'这盆花已经帮忙浇过了。', bloomed:'花已经开啦。', growing:'还没到开花的时候。', owned:'这件家具已经有了。', locked:'还没解锁这件摆设。', busy:'小屋正在同步，稍后再试。', stale:'背包刚有变化，已更新，请重新选择。', claimed:'今天已经领过了。', poor:'贝壳不够啦。', empty:'背包里没有这件礼物。', full:'这件礼物已经有 99 件啦。' };
 function el(tag, cls, text='') {
   const node=document.createElement(tag);
   node.className=cls; node.textContent=text;
@@ -14,6 +15,8 @@ export function createShop(root, submit, picture) {
   let state, tab='store', busy=false, rendered, scene, trial=null;
   const top=el('div','shell-top'), wallet=el('strong',''), claim=el('button','shell-claim');
   const tabs=el('div','shell-tabs'), store=el('button','','礼物商店'), pack=el('button','');
+  let now;
+  const gardenTab=el('button','','小花园');
   const decorate=el('button','','布置小屋');
   const preview=el('div','decor-preview'), stage=el('div','decor-stage'), layer=el('div','room-decor');
   const caption=el('div','decor-caption'), previewText=el('span',''), reset=el('button','','取消试摆');
@@ -26,8 +29,9 @@ export function createShop(root, submit, picture) {
   feedback.setAttribute('role','status');
   const help=el('details','shell-help');
   help.append(el('summary','','贝壳和礼物怎么用？'),el('p','','初始 30 枚，每天可领 12 枚。每天前 3 次有效摸头各得 2 枚，北京时间零点重置。购买后从背包送出，亲密度永久增加，其他加成在两小时内逐渐消退，同一属性取最高值，上限 100。'));
-  top.append(wallet,claim); tabs.append(store,pack,decorate); root.append(top,note,tabs,feedback,preview,grid,help);
+  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab); root.append(top,note,tabs,feedback,preview,grid,help);
   root.hidden=true;
+  gardenTab.onclick=()=>switchTab('garden');
   store.onclick=()=>switchTab('store'); pack.onclick=()=>switchTab('bag'); decorate.onclick=()=>switchTab('decor');
   function switchTab(value) { tab=value; trial=null; feedback.textContent=''; draw(); }
   reset.onclick=()=>{ trial=null; draw(); };
@@ -41,7 +45,7 @@ export function createShop(root, submit, picture) {
     } else copy.className=picture.className;
     const layout={...state.decor};
     if(trial) layout[trial]=true;
-    renderDecor(layer,scene,layout);
+    renderDecor(layer,scene,layout,state.garden,now);
     reset.hidden=!trial;
     previewText.textContent=trial ? '试摆 · '+decorCatalog[trial][0]+'（未保存）' : '当前布置 · 已摆放 '+placedDecor(layout,scene).length+' 件';
   }
@@ -81,6 +85,11 @@ export function createShop(root, submit, picture) {
         feedback.textContent=decorCatalog[item][0]+(action==='store'?'已收好，随时可以再摆出来。':'已摆好啦。');
         preview.scrollIntoView({block:'center'});
       }
+      else if(tab==='garden') feedback.textContent=({
+        sow:'种下啦，我先给它浇一点水。',water:'谢谢你来帮忙，花会早点开啦！',
+        pluck:'花笺已收进花册。亲密度 +2',arrange:'花瓶摆好啦。亲密度 +2',
+        display:'花瓶摆好啦。',shelve:'这枝花收进花册啦。'
+      })[action];
       else if(action==='claim') feedback.textContent='今天的 12 枚贝壳收好啦。';
       else if(action==='buy') feedback.textContent=items[item][0]+'已装进背包。';
       else feedback.textContent='「'+items[item][3]+'」  ♡ +'+bond(item);
@@ -92,7 +101,8 @@ export function createShop(root, submit, picture) {
     if(!state) return;
     showPreview();
     const bag=tab==='bag';
-    const key=JSON.stringify([tab,trial,scene,state]);
+    const timeKey=tab==='garden'&&state.garden?.pot ? [Math.floor(now/60000),now>=state.garden.pot.ready] : null;
+    const key=JSON.stringify([tab,trial,scene,state,timeKey]);
     if(key===rendered) return;
     rendered=key;
     wallet.textContent='🐚  '+state.shells+' 枚贝壳';
@@ -103,8 +113,10 @@ export function createShop(root, submit, picture) {
     const count=Object.values(state.bag).reduce((a,b)=>a+b,0);
     pack.textContent='背包 · '+count;
     decorate.setAttribute('aria-pressed',String(tab==='decor'));
-    help.hidden=tab==='decor';
+    gardenTab.setAttribute('aria-pressed',String(tab==='garden'));
+    help.hidden=tab==='decor'||tab==='garden';
     grid.replaceChildren();
+    if(tab==='garden') return drawGarden(grid,state.garden||{},now,act);
     if(tab==='decor') return drawDecor();
     if (bag && !count) grid.append(el('p','shell-empty','背包空空的，去商店挑件礼物吧。'));
     for(const [id,[icon,cost]] of Object.entries(catalog)) {
@@ -120,5 +132,5 @@ export function createShop(root, submit, picture) {
       grid.append(cell);
     }
   }
-  return (stateValue,currentScene)=>{ scene=currentScene; state=stateValue; root.hidden=!state; draw(); };
+  return (stateValue,currentScene,at=Date.now())=>{ now=at; scene=currentScene; state=stateValue; root.hidden=!state; draw(); };
 }

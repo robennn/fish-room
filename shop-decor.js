@@ -1,4 +1,5 @@
-import { placedDecor } from './room-values.js';
+import { flowerArt } from './shop-garden.js';
+import { placedDecor, blooms, gardenView } from './room-values.js';
 
 // Each miniature uses a 100 × 100 view box. Anchors are in the original 512px scene.
 const line = '#615466';
@@ -67,9 +68,13 @@ export function decorPositions(scene) {
   };
 }
 
-export function renderDecor(layer, scene, layout) {
+export function renderDecor(layer, scene, layout, garden, at=Date.now()) {
   const visible = placedDecor(layout,scene);
-  const key=scene+':'+visible.map(x=>x.id).join();
+  const plant=gardenView(garden,at), shelf=scene==='reading';
+  const spot=shelf?'书架上':'窗台上';
+  if(plant) visible.push({id:'pot',spot,name:plant.name+'（'+plant.label+'）'});
+  if(Object.hasOwn(blooms,garden?.vase)) visible.push({id:'vase',spot,name:blooms[garden.vase].name+'花瓶'});
+  const key=scene+':'+visible.map(x=>x.id+x.name).join();
   if(layer.dataset.decor===key) return;
   layer.dataset.decor=key;
   layer.className='room-decor decor-'+scene;
@@ -77,9 +82,11 @@ export function renderDecor(layer, scene, layout) {
   layer.setAttribute('aria-label',visible.map(x=>x.spot+'的'+x.name).join('、'));
   layer.hidden=!visible.length;
   const positions=decorPositions(scene);
+  positions.pot=shelf?[253,114,38]:[40,184,55];
+  positions.vase=shelf?[332,110,44]:[88,176,50];
   layer.replaceChildren(...visible.map(({id})=>{
     const [x,y,w]=positions[id];
-    const piece=miniature(id);
+    const piece=id==='pot'?flowerArt(plant.id,plant.stage):id==='vase'?flowerArt(garden.vase,3,true):miniature(id);
     piece.style.left=x/5.12+'%'; piece.style.top=y/5.12+'%'; piece.style.width=w/5.12+'%';
     piece.classList.add('piece-'+id);
     return piece;

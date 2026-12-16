@@ -35,3 +35,22 @@
 .decor-item .decor-test{background:#f3eee3;color:#785a3c;margin-top:2px}
 .shell-tabs button{padding:9px 3px;white-space:nowrap}
 @media(max-width:380px){.shell-tabs{gap:2px}.shell-tabs button{font-size:12px}}
+
+.flower-bed,.flower-book{grid-column:1/-1;padding:16px;border-radius:18px;border:1px solid #d6e7dd;background:linear-gradient(135deg,#f2f9ed,#fffdf3);overflow-wrap:anywhere}
+.flower-book{background:#fffdf8;border-color:#eee1ca}
+.flower-bed strong,.flower-book strong{font-size:16px;color:#355e55}
+.flower-bed p,.flower-book p{font-size:13px;color:#59736c;margin:7px 0;line-height:1.8}
+.flower-bed small,.flower-book small{display:block;font-size:12px;color:#617472;margin-top:7px;line-height:1.7}
+.garden-seeds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.garden-seeds>div{display:grid;text-align:center;justify-items:center;align-content:end;background:#ffffffc9;border-radius:14px;padding:12px 3px;gap:3px}
+.garden-seeds svg{width:84%;max-width:94px}
+.garden-seeds strong{font-size:13px}.garden-seeds small{margin:0 0 8px}
+.garden-seeds button,.garden-options button,.flower-bed>button{width:95%;background:#42766d;color:#fff}
+.garden-options{display:flex;gap:8px}.garden-options button+button{background:#995770}
+.garden-plant,.garden-entry{display:flex;gap:12px;align-items:center}
+.garden-plant svg{width:28%;max-width:110px}.garden-plant>div{flex:1}
+.garden-plant progress{width:100%;height:10px;accent-color:#70a481;display:block;margin-top:10px}
+.garden-entry{margin-top:12px;border-top:1px dashed #dedacb;padding-top:10px}
+.garden-entry svg{width:52px}.garden-entry button{margin-left:auto}
+.flower-book blockquote{font-size:14px;line-height:1.9;color:#8a5865;margin:8px 0;background:#fef1ed;border-radius:4px 15px 15px 15px;padding:13px}
+@media(max-width:500px){.shell-tabs{display:grid;grid-template-columns:1fr 1fr;gap:3px}.flower-bed,.flower-book{padding:11px}.garden-seeds{gap:4px}.garden-seeds strong{font-size:12px}.garden-entry{gap:6px}.garden-entry button{padding:7px}}

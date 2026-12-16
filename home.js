@@ -30,8 +30,8 @@ function render() {
   const task = recent && live[data.live];
   const index = scenes.indexOf(task ? task[0] : current.scene);
   $('atlas').style.transform = 'translate(' + (-index%3*100/3) + '%, ' + (-Math.floor(index/3)*50) + '%)';
-  showShop(data.shop,scenes[index]);
-  renderDecor($('decor'),scenes[index],data.shop?.decor);
+  showShop(data.shop,scenes[index],at);
+  renderDecor($('decor'),scenes[index],data.shop?.decor,data.shop?.garden,at);
   $('clock').textContent = clock(at);
   $('origin').textContent = task ? '实时活动' : '小屋日常';
   $('activity').textContent = task ? task[1] : current.title;

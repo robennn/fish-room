@@ -62,3 +62,38 @@ export function careValues({ bond, pat, chat, gifts = {} }, at) {
   return { ...values, bond, level, nextBond: level * level * 10, gift, longing,
     recentPat: age(pat) < 1 / 6 };
 }
+
+export const blooms = {
+  sun: { name:'向日葵', days:1, message:'我把窗台上那朵向日葵摘给你啦。今天要是没晒到太阳，就让它替你存一小会儿阳光。' },
+  tulip: { name:'粉郁金香', days:2, message:'这枝粉郁金香送给你。它刚开的时候，花瓣尖尖还是卷着的，像藏了一句悄悄话。' },
+  iris: { name:'蓝鸢尾', days:3, message:'等了好久的蓝鸢尾终于开啦。花瓣像只停在手心的小蝴蝶，轻轻地，送给你。' },
+};
+
+// 08:00 in Beijing is midnight UTC. Calculate past watering directly, without a timer.
+export function gardenView(garden, at) {
+  const pot=garden?.pot;
+  if (!pot || !Object.hasOwn(blooms,pot.id) || !Number.isSafeInteger(pot.at) ||
+      !Number.isSafeInteger(pot.ready) || pot.ready<=pot.at) return null;
+  const day=24*HOUR;
+  const last=Math.min(at,pot.ready-1);
+  const water=Math.max(pot.at,Math.floor(last/day)*day);
+  const remaining=Math.max(0,pot.ready-at);
+  const ratio=Math.min(1,Math.max(0,1-remaining/(pot.ready-pot.at)));
+  const stage=ratio===1?3:ratio>=.6?2:ratio>=.1?1:0;
+  return { ...pot, name:blooms[pot.id].name, water, remaining, stage,
+    label:['刚播种','发芽了','结花苞了','开花了'][stage], percent:Math.floor(ratio*100) };
+}
+
+export function gardenPrompt(garden, at, scene) {
+  const plant=gardenView(garden,at);
+  const parts=[];
+  if (plant) {
+    const watered=new Date(plant.water+8*HOUR).toISOString().slice(5,16).replace('T',' ');
+    parts.push(plant.name+'（'+plant.label+'），你上次浇水是 '+watered+(plant.helped?'，他也帮忙浇过水':''));
+  }
+  if (Object.hasOwn(blooms,garden?.vase)) parts.push((scene==='reading'?'书架':'窗台')+'摆着'+blooms[garden.vase].name);
+  const letter=garden?.letter;
+  if (Object.hasOwn(blooms,letter?.id) && at>=letter.at && at-letter.at<24*HOUR)
+    parts.push('他已收下你送的'+blooms[letter.id].name+'花笺，不重复赠送');
+  return parts.length?'小屋花园（虚拟）：'+parts.join('。')+'。只在相关时聊起，不假定实际快递或QQ送达。':'';
+}
