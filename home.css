@@ -29,7 +29,6 @@ input{background:#f4f7f6;border:1px solid #dee8e5;margin-top:6px}
 #clock,#origin{top:12px;font-size:12px}
 #clock{left:12px;font:20px Georgia,serif}
 #origin{right:12px}
-#head{position:absolute;inset:19% 25% 46%;width:50%}
 .caption{bottom:12px;left:12px;right:12px;padding:13px}
 h2{font-size:16px;font-weight:600}
 .caption p{margin-top:4px;font-size:12px}

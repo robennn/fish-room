@@ -68,7 +68,7 @@ async function api(route, body) {
 }
 async function visit(pat = false, order = null) {
   if (busy || !session) return 'busy';
-  busy = $('head').disabled = $('pat').disabled = true;
+  busy = $('pat').disabled = true;
   try {
     if (session.expires_at * 1000 < Date.now()+60000) {
       session = await api('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token});
@@ -93,7 +93,7 @@ async function visit(pat = false, order = null) {
     if (order) throw e;
     $('notice').textContent = data && !image ? '插画暂未加载，请检查私有存储。' :
       (data ? '显示上次记录。' : '') + (e.name === 'Error' ? e.message : '网络连接中断，请稍后重试。');
-  } finally { busy = $('head').disabled = $('pat').disabled = false; }
+  } finally { busy = $('pat').disabled = false; }
 }
 $('login').onsubmit = async event => {
   event.preventDefault();
@@ -107,7 +107,7 @@ $('login').onsubmit = async event => {
   } catch { $('notice').textContent = '开门失败，请检查网络、邮箱或密码。'; }
   finally { $('password').value = ''; $('enter').disabled = false; }
 };
-$('head').onclick = $('pat').onclick = ()=>visit(true);
+$('pat').onclick = ()=>visit(true);
 $('exit').onclick = async () => {
   clearInterval(timer);
   $('home').hidden = true;
