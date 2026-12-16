@@ -19,3 +19,19 @@
 .shell-item button:enabled:hover{background:#285463}
 .shell-msg:not(:empty),.shell-empty{grid-column:1/-1;padding:10px 12px;background:#ffeded;border-radius:12px;color:#914d60;font-size:13px;margin:0 0 10px}
 @media(max-width:480px){.shell-shop{padding:14px}.shell-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shell-item button{font-size:12px;padding:7px 3px}}
+
+.room-decor{position:absolute;inset:0;pointer-events:none}
+.room-decor[hidden],.decor-preview[hidden],.decor-caption button[hidden]{display:none}
+.room-decor svg{position:absolute;display:block;height:auto;filter:drop-shadow(1px 2px 1px #48344642)}
+.room-decor .piece-flags{filter:drop-shadow(0 1px 2px #ffcf75)}
+.room-decor .piece-cabinet{filter:drop-shadow(0 -3px 5px #ffd47590)}
+.decor-rest svg,.decor-diary svg{opacity:.9}
+.decor-preview{max-width:420px;margin:0 auto 16px}
+.decor-stage{position:relative;overflow:hidden;aspect-ratio:1;border-radius:16px;background:#d9e8e9}
+.decor-stage>img{position:absolute;left:0;top:0;width:300%;height:200%;max-width:none}
+.decor-caption{display:flex;align-items:center;justify-content:space-between;font-size:13px;padding-top:6px;color:#526d79;min-height:36px}
+.decor-item{align-content:start}
+.decor-item>svg{width:68px;height:68px;margin:auto}
+.decor-item .decor-test{background:#f3eee3;color:#785a3c;margin-top:2px}
+.shell-tabs button{padding:9px 3px;white-space:nowrap}
+@media(max-width:380px){.shell-tabs{gap:2px}.shell-tabs button{font-size:12px}}

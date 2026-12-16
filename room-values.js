@@ -15,6 +15,24 @@ function valueAt(points, minute) {
   return score(a + (b - a) * (minute - start) / (end - start));
 }
 
+// First three pieces are unlocked by giving the corresponding gift.
+export const decorCatalog = {
+  whale: ['鲸鱼抱枕','床上',null],
+  flowers: ['雏菊花瓶','窗台',null],
+  pencils: ['彩铅笔筒','书架',null],
+  clock: ['橡木座钟','书架',0],
+  chime: ['海蓝风铃','窗边',10],
+  flags: ['星月挂饰','窗帘',16],
+  cabinet: ['暖灯床头柜','床边',22],
+};
+export function placedDecor(decor, scene) {
+  return Object.entries(decorCatalog).filter(([id])=>decor?.[id] === true).map(([id,[name,spot]])=>{
+    if (id==='whale' && scene==='rest') spot='扶手椅上';
+    if (id==='flowers' && ['reading','rest'].includes(scene)) spot='书桌上';
+    return {id,name,spot};
+  });
+}
+
 export const items = {
   tea: ['热奶茶','energy',12,'杯子暖烘烘的，困意都跑掉了。'],
   cake: ['草莓蛋糕','fullness',18,'第一口是草莓，第二口分你！'],

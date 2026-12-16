@@ -1,3 +1,4 @@
+import { renderDecor } from './shop-decor.js';
 import { createShop } from './shop-ui.js';
 import { roomRoutine, roomPlan } from './room-routine.js';
 import { careValues } from './room-values.js';
@@ -20,9 +21,8 @@ for (const [key,label] of Object.entries(fields)) {
   line.append(label,value); cell.append(line,bar); $('stats').append(cell);
   bars[key] = {value,bar};
 }
-const showShop = createShop($('shop'),order=>visit(false,order));
+const showShop = createShop($('shop'),order=>visit(false,order),$('atlas'));
 function render() {
-  showShop(data.shop);
   const at = Date.now()+offset;
   const stats = careValues({bond:data.local+data.remote,chat:data.chat,pat:data.pat,gifts:data.shop?.gifts},at);
   const current = roomRoutine(at,true);
@@ -30,6 +30,8 @@ function render() {
   const task = recent && live[data.live];
   const index = scenes.indexOf(task ? task[0] : current.scene);
   $('atlas').style.transform = 'translate(' + (-index%3*100/3) + '%, ' + (-Math.floor(index/3)*50) + '%)';
+  showShop(data.shop,scenes[index]);
+  renderDecor($('decor'),scenes[index],data.shop?.decor);
   $('clock').textContent = clock(at);
   $('origin').textContent = task ? '实时活动' : '小屋日常';
   $('activity').textContent = task ? task[1] : current.title;
@@ -78,7 +80,7 @@ async function visit(pat = false, order = null) {
     if (!image) {
       const blob = await api('/storage/v1/object/authenticated/fish-home/room-atlas.png');
       image = URL.createObjectURL(blob);
-      $('atlas').src = image; $('atlas').hidden = false;
+      $('atlas').src = image; $('atlas').hidden = false; render();
     }
   } catch (e) {
     if (order) throw e;
