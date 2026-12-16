@@ -1,3 +1,4 @@
+import { drawBond } from './shop-bond.js';
 import { catPanel } from './shop-cat.js';
 import { catView } from './room-values.js';
 import { drawTravel } from './shop-travel.js';
@@ -7,7 +8,7 @@ import { items, decorCatalog, placedDecor } from './room-values.js';
 
 const labels = {energy:'精力',fullness:'饱腹',hygiene:'清洁',inspiration:'灵感',mood:'心情'};
 const catalog = {tea:['🧋',6],cake:['🍰',8],soap:['🫧',8],pencils:['🖍️',12],flowers:['💐',12],whale:['🐳',24]};
-const errors = { bad_name:'请用 1～8 个汉字、字母或数字取名。', no_cat:'请先给小猫取名。', cat_rest:'让小猫歇一会儿吧。', early:'还没到奇遇地点。', home:'已经到家啦，可以打开行囊了。', pending:'先陪她走完这一趟，回来打开行囊吧。', limit:'今天的两趟旅行都出发了，明天再来吧。', away:'还在路上，等她回来再打开吧。', occupied:'已有一盆花在生长。', watered:'这盆花已经帮忙浇过了。', bloomed:'花已经开啦。', growing:'还没到开花的时候。', owned:'这件家具已经有了。', locked:'还没解锁这件摆设。', busy:'小屋正在同步，稍后再试。', stale:'背包刚有变化，已更新，请重新选择。', claimed:'今天已经领过了。', poor:'贝壳不够啦。', empty:'背包里没有这件礼物。', full:'这件礼物已经有 99 件啦。' };
+const errors = { bad_date:'请选择 1900 年起至今天的有效日期。', bond_locked:'亲密度还没达到这一章。', together_done:'今天已经约会过啦，明天再来吧。', bad_name:'请用 1～8 个汉字、字母或数字取名。', no_cat:'请先给小猫取名。', cat_rest:'让小猫歇一会儿吧。', early:'还没到奇遇地点。', home:'已经到家啦，可以打开行囊了。', pending:'先陪她走完这一趟，回来打开行囊吧。', limit:'今天的两趟旅行都出发了，明天再来吧。', away:'还在路上，等她回来再打开吧。', occupied:'已有一盆花在生长。', watered:'这盆花已经帮忙浇过了。', bloomed:'花已经开啦。', growing:'还没到开花的时候。', owned:'这件家具已经有了。', locked:'还没解锁这件摆设。', busy:'小屋正在同步，稍后再试。', stale:'背包刚有变化，已更新，请重新选择。', claimed:'今天已经领过了。', poor:'贝壳不够啦。', empty:'背包里没有这件礼物。', full:'这件礼物已经有 99 件啦。' };
 function el(tag, cls, text='') {
   const node=document.createElement(tag);
   node.className=cls; node.textContent=text;
@@ -19,6 +20,8 @@ export function createShop(root, submit, picture) {
   const top=el('div','shell-top'), wallet=el('strong',''), claim=el('button','shell-claim');
   const tabs=el('div','shell-tabs'), store=el('button','','礼物商店'), pack=el('button','');
   let now;
+  const bondTab=el('button','bond-tab','♡ 我们的故事'), book={};
+  bondTab.onclick=()=>switchTab('bond');
   const catTab=el('button','','一起养猫'), draft={};
   catTab.onclick=()=>switchTab('cat');
   const travelTab=el('button','','外出探索');
@@ -35,7 +38,7 @@ export function createShop(root, submit, picture) {
   feedback.setAttribute('role','status');
   const help=el('details','shell-help');
   help.append(el('summary','','贝壳和礼物怎么用？'),el('p','','初始 30 枚，每天可领 12 枚。每天前 3 次有效摸头各得 2 枚，北京时间零点重置。购买后从背包送出，亲密度永久增加，其他加成在两小时内逐渐消退，同一属性取最高值，上限 100。'));
-  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab,travelTab,catTab); root.append(top,note,tabs,feedback,preview,grid,help);
+  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab,travelTab,catTab,bondTab); root.append(top,note,tabs,feedback,preview,grid,help);
   root.hidden=true;
   travelTab.onclick=()=>switchTab('travel');
   gardenTab.onclick=()=>switchTab('garden');
@@ -85,6 +88,7 @@ export function createShop(root, submit, picture) {
     busy=true; root.inert=true;
     feedback.textContent='正在确认…';
     try {
+      if(action==='anniversary') delete book.date;
       const status=await submit({action,item,expected:state.revision});
       if (status!=='ok') feedback.textContent=errors[status] || '操作未完成，请刷新。';
       else if(['place','store','furnish'].includes(action)) {
@@ -96,6 +100,9 @@ export function createShop(root, submit, picture) {
         delete draft.value;
         feedback.textContent=action==='adopt'?item+'，欢迎回家！':'以后就叫你'+item+'啦。';
       }
+      else if(action==='address') feedback.textContent=item==='lamp'?'已恢复默认称呼。':'专属称呼已记住啦。';
+      else if(action==='together') feedback.textContent='今天的约会已记下，亲密度 +1。';
+      else if(action==='anniversary') feedback.textContent=item?'纪念日已记下。':'纪念日已清除。';
       else if(action==='feed_cat') feedback.textContent=item+'舔了舔爪子。猫咪好感 +1';
       else if(action==='play_cat') feedback.textContent=item+'扑住了毛线球！猫咪好感 +1';
       else if(action==='encounter') feedback.textContent='好呀，听你的！回来一起打开行囊。';
@@ -119,9 +126,9 @@ export function createShop(root, submit, picture) {
     const bag=tab==='bag';
     const trip=state.journey?.trip;
     const cat=tab==='cat' ? catView(state.cat,now) : null;
-    const timeKey=tab==='cat' ? cat : tab==='travel' ? [Math.floor(now/30000),trip && now>=trip.back,trip && now>=trip.at+(trip.back-trip.at)/3] : tab==='garden'&&state.garden?.pot ? [Math.floor(now/60000),now>=state.garden.pot.ready] : null;
+    const timeKey=tab==='bond'?Math.floor((now+28800000)/86400000):tab==='cat' ? cat : tab==='travel' ? [Math.floor(now/30000),trip && now>=trip.back,trip && now>=trip.at+(trip.back-trip.at)/3] : tab==='garden'&&state.garden?.pot ? [Math.floor(now/60000),now>=state.garden.pot.ready] : null;
     const key=JSON.stringify([tab,trial,scene,state,timeKey]);
-    if(key===rendered || (tab==='cat' && !busy && grid.querySelector('input:focus'))) return;
+    if(key===rendered || ((tab==='cat'||tab==='bond') && !busy && grid.querySelector('input:focus'))) return;
     rendered=key;
     wallet.textContent='🐚  '+state.shells+' 枚贝壳';
     claim.textContent=state.claimed ? '今日已领' : '领取今日 +12';
@@ -135,8 +142,10 @@ export function createShop(root, submit, picture) {
     travelTab.setAttribute('aria-pressed',String(tab==='travel'));
     travelTab.textContent=trip?(now>=trip.back?'打开行囊':trip.event!=null&&!trip.choice&&now>=trip.at+(trip.back-trip.at)/3?'有奇遇':'旅行中'):'外出探索';
     catTab.setAttribute('aria-pressed',String(tab==='cat'));
-    help.hidden=tab==='cat'||tab==='decor'||tab==='garden'||tab==='travel';
+    bondTab.setAttribute('aria-pressed',String(tab==='bond'));
+    help.hidden=tab==='bond'||tab==='cat'||tab==='decor'||tab==='garden'||tab==='travel';
     grid.replaceChildren();
+    if(tab==='bond') return drawBond(grid,state,now,act,book);
     if(tab==='cat') return catPanel(grid,state.cat,now,act,draft);
     if(tab==='travel') return drawTravel(grid,state.journey||{},now,act);
     if(tab==='garden') return drawGarden(grid,state.garden||{},now,act);
