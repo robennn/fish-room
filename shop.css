@@ -90,3 +90,8 @@
   .journey-current{grid-template-columns:1fr}
   .journey-current .journey-scenery{aspect-ratio:1.7}
 }
+.journey-event{grid-column:1/-1;margin:0;display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.journey-event p,.journey-event small,.journey-event strong{width:100%;margin:0;line-height:1.7}
+.journey-event p{font-size:14px;color:#405b65}
+.journey-event button{flex:1 1 170px;background:#346574;color:white;min-height:40px;white-space:normal}
+.journey-event button+button{background:#8b5641}

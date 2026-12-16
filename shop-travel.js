@@ -1,4 +1,4 @@
-import { routes, travelView } from './room-travel.js';
+import { routes, travelView, stories, encounter } from './room-travel.js';
 
 const trees=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">
   <path fill="#644f49" d="M-2 0h4v-22h-4z"/>
@@ -83,12 +83,26 @@ export function drawTravel(grid,journey,now,act) {
     info.append(node('strong','',route.name+' · '+(away?'预计 '+eta+' 回家':'已回来')),node('p','',description));
     if(away) info.append(bar,node('small','',percent+'% · 回来后一起打开行囊'));
     else {
-      const button=node('button','','打开行囊 · +'+route.reward+' 贝壳');
+      const button=node('button','','打开行囊 · +'+(route.reward+(trip.choice==='a'?2:0))+' 贝壳');
       button.onclick=()=>act('unpack',trip.id);
       info.append(button);
     }
     box.append(card(trip.id),info);
     grid.append(box);
+    if(view.event && (away || trip.choice)) {
+      const {question,a,b,find,outcome}=view.event;
+      const story=node('section','journey-page journey-event');
+      story.append(node('strong','','途中奇遇 · '+route.name),node('p','',outcome||question));
+      if(!outcome) {
+        for(const [key,label] of [['a',a+' · 额外 2 贝壳'],['b',b+' · 收藏「'+find+'」']]){
+          const choice=node('button','',label);
+          choice.onclick=()=>act('encounter',key);
+          story.append(choice);
+        }
+        story.append(node('small','','回家前可选一次，打开行囊时结算。跳过也能拿基础奖励。'));
+      }
+      grid.append(story);
+    }
   } else {
     const options=node('div','journey-routes');
     for(const [id,route] of Object.entries(routes)) {
@@ -102,7 +116,7 @@ export function drawTravel(grid,journey,now,act) {
     }
     grid.append(options);
   }
-  grid.append(node('p','journey-tip','免费出发，离线也计时。每次打开行囊得 1 点亲密度。每条路线前三次的纪念品都不同。'));
+  grid.append(node('p','journey-tip','免费出发，离线也计时。走完三分之一时会遇到小插曲。每次打开行囊得 1 点亲密度。每条路线前三次的纪念品都不同。'));
   const album=node('div','journey-album');
   album.append(node('strong','','旅行手账 · '+total+' / 9'));
   const last=journey.last;
@@ -111,6 +125,8 @@ export function drawTravel(grid,journey,now,act) {
     const page=node('div','journey-page');
     const date=new Date(last.back+28800000).toISOString().slice(0,10);
     page.append(node('small','',date+' · '+routes[last.id].name),node('strong','',title),node('p','',text));
+    const ending=encounter(last)?.outcome;
+    if(ending) page.append(node('p','',ending));
     album.append(page);
   } else album.append(node('p','journey-tip','第一次旅行的纪念品和游记，会留在这里。'));
   for(const [id,route] of Object.entries(routes)) {
@@ -121,5 +137,13 @@ export function drawTravel(grid,journey,now,act) {
     for(const [title,text] of names) book.append(node('strong','',title),node('p','',text));
     album.append(book);
   }
+  const finds=[];
+  for(const [id,list] of Object.entries(stories)) list.forEach((story,i)=>{
+    if(journey.finds?.[id+i]) finds.push(node('strong','',routes[id].name+' · '+story[3]),node('p','',story[5]));
+  });
+  const collection=node('details','');
+  collection.append(node('summary','','奇遇收藏 · '+finds.length/2+' / 6'),...finds);
+  if(!finds.length) collection.append(node('p','','旅途中选一件喜欢的小物，回家后就能在这里翻看。'));
+  album.append(collection);
   grid.append(album);
 }

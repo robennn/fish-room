@@ -29,7 +29,7 @@ const showShop = createShop($('shop'),order=>visit(false,order),$('atlas'));
 function render() {
   const at = Date.now()+offset;
   const stats = careValues({bond:data.local+data.remote,chat:data.chat,pat:data.pat,gifts:data.shop?.gifts},at);
-  const {routine:current,upcoming}=roomSchedule(data.shop?.journey,at);
+  const {routine:current,upcoming}=roomSchedule(data.shop?.journey,at,{...data.shop,pat:data.pat,chat:data.chat,bond:data.local+data.remote});
   showJourney(backdrop,data.shop?.journey,at);
   const recent = data.seen > 0 && at-data.seen < 75000;
   const task = recent && live[data.live];
@@ -39,7 +39,7 @@ function render() {
   showShop(data.shop,scenes[index],at);
   renderDecor($('decor'),scenes[index],data.shop?.decor,data.shop?.garden,at);
   $('clock').textContent = clock(at);
-  $('origin').textContent = traveling ? '虚拟出游' : task ? '实时活动' : '小屋日常';
+  $('origin').textContent = traveling ? '虚拟出游' : task ? '实时活动' : current.autonomous ? '自己选的' : '小屋日常';
   $('activity').textContent = traveling ? current.title : task ? task[1] : current.title;
   $('detail').textContent = traveling ? (task ? '旅途中也在处理消息或任务。' : current.description) : task ? '等忙完了，再接着做手边的小事。' : current.description;
   $('bond').textContent = 'Lv.' + stats.level + '　亲密度 ' + stats.bond + ' / ' + stats.nextBond;
@@ -47,8 +47,9 @@ function render() {
   for (const [key,{value,bar}] of Object.entries(bars)) {
     value.textContent = stats[key]; bar.value = stats[key];
   }
-  if (lastPlan !== current.until) {
-    lastPlan = current.until;
+  const planKey=upcoming.map(item=>item.since+item.activityId).join('|');
+  if (lastPlan !== planKey) {
+    lastPlan = planKey;
     $('plan').replaceChildren(...upcoming.map(item=>{
       const row = document.createElement('div'), time = document.createElement('time');
       row.className = 'item'; time.textContent = clock(item.since); row.append(time,item.title); return row;

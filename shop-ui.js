@@ -5,7 +5,7 @@ import { items, decorCatalog, placedDecor } from './room-values.js';
 
 const labels = {energy:'精力',fullness:'饱腹',hygiene:'清洁',inspiration:'灵感',mood:'心情'};
 const catalog = {tea:['🧋',6],cake:['🍰',8],soap:['🫧',8],pencils:['🖍️',12],flowers:['💐',12],whale:['🐳',24]};
-const errors = { pending:'先陪她走完这一趟，回来打开行囊吧。', limit:'今天的两趟旅行都出发了，明天再来吧。', away:'还在路上，等她回来再打开吧。', occupied:'已有一盆花在生长。', watered:'这盆花已经帮忙浇过了。', bloomed:'花已经开啦。', growing:'还没到开花的时候。', owned:'这件家具已经有了。', locked:'还没解锁这件摆设。', busy:'小屋正在同步，稍后再试。', stale:'背包刚有变化，已更新，请重新选择。', claimed:'今天已经领过了。', poor:'贝壳不够啦。', empty:'背包里没有这件礼物。', full:'这件礼物已经有 99 件啦。' };
+const errors = { early:'还没到奇遇地点。', home:'已经到家啦，可以打开行囊了。', pending:'先陪她走完这一趟，回来打开行囊吧。', limit:'今天的两趟旅行都出发了，明天再来吧。', away:'还在路上，等她回来再打开吧。', occupied:'已有一盆花在生长。', watered:'这盆花已经帮忙浇过了。', bloomed:'花已经开啦。', growing:'还没到开花的时候。', owned:'这件家具已经有了。', locked:'还没解锁这件摆设。', busy:'小屋正在同步，稍后再试。', stale:'背包刚有变化，已更新，请重新选择。', claimed:'今天已经领过了。', poor:'贝壳不够啦。', empty:'背包里没有这件礼物。', full:'这件礼物已经有 99 件啦。' };
 function el(tag, cls, text='') {
   const node=document.createElement(tag);
   node.className=cls; node.textContent=text;
@@ -88,6 +88,7 @@ export function createShop(root, submit, picture) {
         feedback.textContent=decorCatalog[item][0]+(action==='store'?'已收好，随时可以再摆出来。':'已摆好啦。');
         preview.scrollIntoView({block:'center'});
       }
+      else if(action==='encounter') feedback.textContent='好呀，听你的！回来一起打开行囊。';
       else if(action==='depart') feedback.textContent='出发啦！回来给你带件小东西。';
       else if(action==='unpack') feedback.textContent='贝壳已收好，游记也写进手账了。亲密度 +1';
       else if(tab==='garden') feedback.textContent=({
@@ -107,7 +108,7 @@ export function createShop(root, submit, picture) {
     showPreview();
     const bag=tab==='bag';
     const trip=state.journey?.trip;
-    const timeKey=tab==='travel' ? [Math.floor(now/30000),trip && now>=trip.back] : tab==='garden'&&state.garden?.pot ? [Math.floor(now/60000),now>=state.garden.pot.ready] : null;
+    const timeKey=tab==='travel' ? [Math.floor(now/30000),trip && now>=trip.back,trip && now>=trip.at+(trip.back-trip.at)/3] : tab==='garden'&&state.garden?.pot ? [Math.floor(now/60000),now>=state.garden.pot.ready] : null;
     const key=JSON.stringify([tab,trial,scene,state,timeKey]);
     if(key===rendered) return;
     rendered=key;
@@ -121,7 +122,7 @@ export function createShop(root, submit, picture) {
     decorate.setAttribute('aria-pressed',String(tab==='decor'));
     gardenTab.setAttribute('aria-pressed',String(tab==='garden'));
     travelTab.setAttribute('aria-pressed',String(tab==='travel'));
-    travelTab.textContent=trip?(now>=trip.back?'打开行囊':'旅行中'):'外出探索';
+    travelTab.textContent=trip?(now>=trip.back?'打开行囊':trip.event!=null&&!trip.choice&&now>=trip.at+(trip.back-trip.at)/3?'有奇遇':'旅行中'):'外出探索';
     help.hidden=tab==='decor'||tab==='garden'||tab==='travel';
     grid.replaceChildren();
     if(tab==='travel') return drawTravel(grid,state.journey||{},now,act);

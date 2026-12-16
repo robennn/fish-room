@@ -1,3 +1,5 @@
+import { careValues, gardenView } from './room-values.js';
+
 // Stable fictional room arrangements. No timers, model calls or real media playback.
 const MINUTE = 60000, ZONE = 8 * 3600000;
 const activity = (activityId, scene, title, description, pause) => ({ activityId, scene, title, description, pause });
@@ -72,4 +74,38 @@ export function roomPlan(at, withCare = false) {
   const next = []; let cursor = roomRoutine(at, withCare).until;
   for (let i = 0; i < 3; i++) { const item = roomRoutine(cursor, withCare); next.push(item); cursor = item.until; }
   return next;
+}
+
+// Resolve the same free-time slot on both clients, including while the bot is offline.
+export function freeTime(slot, life) {
+  if (!life) return slot;
+  const {since, id}=slot;
+  const day=Math.floor((since+ZONE)/86400000);
+  const roll=hash(day+':'+id);
+  const rainy=hash('sky:'+day)%4===0;
+  const stats=careValues(life,since);
+  const choose=(item,reason)=>({...slot,...item,autonomous:true,reason,
+    description:reason+' '+item.description});
+  const plant=gardenView(life.garden,since);
+  if(id==='wake-up' && plant && plant.water===since && plant.remaining>0)
+    return choose(activity('water-pot','tea','给'+plant.name+'浇水','小水壶沿着盆边慢慢绕一圈。','先把水壶放好。'),'早上八点，该照顾窗台上的花啦。');
+  if(id==='morning-book'||id==='window-break') {
+    if(rainy) return choose(activities.comic,'窗外下起小雨，想听着雨翻几页。');
+    if(stats.mood>=70 && stats.energy>=50 && (roll%3!==0 || stats.recentPat))
+      return choose(activity('lane-walk','chat','去小屋附近散步','沿着巷口绕一圈，看看哪块路砖上有猫爪印。','在巷口停下来看看消息。'),'今天心情轻快，想出去透透气。');
+    return choose(stats.energy<55?activities.blanket:activities.book,stats.energy<55?'有点犯懒，先歇一歇。':'难得这么安静，想把时间留给自己。');
+  }
+  if(id==='desk-tidy') return choose(life.decor?.pencils?activities.bookmarks:activities.tidy,'想给待会儿的小手工腾个地方。');
+  if(id==='little-craft'||id==='afternoon-craft'||id==='evening-craft') {
+    if(stats.gift==='彩色铅笔'||stats.inspiration>=78)
+      return choose(roll%2?activities.sketch:activities.doodle,'脑袋里冒出了一个画面，想把它留下来。');
+    if(stats.longing>=60 && id==='evening-craft')
+      return choose(activity('wish-star','diary','折一颗许愿星','想下次一起去看看星星，把这个愿望藏进纸条里。','把小星星放到手边。'),'有点想你了。');
+    return choose([activities.paper,activities.hum,activities.comic][roll%3],'有点无聊，临时给自己找了件小事。');
+  }
+  if(id==='quiet-music'||id==='evening-music')
+    return choose(stats.mood>=80?activities.rhythm:activities.music,stats.mood>=80?'心情好得想打拍子。':'想让耳朵也休息一下。');
+  if(id==='wind-down' && roll%2===0)
+    return choose(activities.wish,life.decor?.whale?'想给小鲸鱼也缝一条小毯子。':'明天想找一张漂亮的纸折小船。');
+  return slot;
 }
