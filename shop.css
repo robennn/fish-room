@@ -54,3 +54,39 @@
 .garden-entry svg{width:52px}.garden-entry button{margin-left:auto}
 .flower-book blockquote{font-size:14px;line-height:1.9;color:#8a5865;margin:8px 0;background:#fef1ed;border-radius:4px 15px 15px 15px;padding:13px}
 @media(max-width:500px){.shell-tabs{display:grid;grid-template-columns:1fr 1fr;gap:3px}.flower-bed,.flower-book{padding:11px}.garden-seeds{gap:4px}.garden-seeds strong{font-size:12px}.garden-entry{gap:6px}.garden-entry button{padding:7px}}
+
+.journey-layer{position:absolute;inset:0;background:#f7efdd;pointer-events:none}
+.journey-layer[hidden]{display:none}
+.journey-layer svg,.journey-scenery svg{display:block;width:100%;height:auto}
+.journey-title,.journey-routes,.journey-current,.journey-album,.journey-tip{grid-column:1/-1}
+.journey-title{display:flex;align-items:center;justify-content:space-between}
+.journey-title strong,.journey-album>strong{font-size:16px;letter-spacing:1px}
+.journey-routes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.journey-scenery{aspect-ratio:1.45;overflow:hidden;border-radius:10px;background:#f4eddd}
+.journey-choice,.journey-current,.journey-album{background:#fffcf4;border:1px solid #e7dfcf;padding:9px;border-radius:15px}
+.journey-choice{display:grid;gap:7px;text-align:center;align-content:start}
+.journey-choice strong{font-size:15px}
+.journey-choice small,.journey-title small,.journey-text small,.journey-page small{font-size:12px;color:#65766d}
+.journey-choice button,.journey-text button{background:#416b7b;color:white}
+.journey-choice button:enabled:hover,.journey-text button:hover{background:#275565}
+.journey-tip,.journey-album p,.journey-text p{color:#536d74;font-size:13px;line-height:1.8;margin:4px 0}
+.journey-current{display:grid;grid-template-columns:minmax(0,35%) 1fr;gap:14px;align-items:center}
+.journey-current .journey-scenery{aspect-ratio:1}
+.journey-text progress{display:block;width:100%;accent-color:#599f9d;height:10px;margin:7px 0}
+.journey-album{padding:16px;background:#fffefb}
+.journey-page{padding:14px 16px;margin:12px 0;border-radius:8px;border:1px dashed #cfb893;background:repeating-linear-gradient(transparent 0 23px,#d7c9aa42 23px 24px),#fffaed}
+.journey-page strong,.journey-album details strong{display:block;margin-top:7px;color:#956344}
+.journey-album details{padding:10px 0;border-top:1px solid #eee7d8}
+.journey-album summary{cursor:pointer;font-size:13px}
+@media(max-width:520px){
+  .shell-tabs{display:grid;grid-template-columns:repeat(6,1fr)}
+  .shell-tabs button{grid-column:span 2;min-width:0}
+  .shell-tabs button:nth-last-child(-n+2){grid-column:span 3}
+  .journey-routes{grid-template-columns:1fr}
+  .journey-choice{grid-template-columns:30% 1fr auto;grid-template-rows:auto auto;align-items:center;text-align:left;gap:4px 8px}
+  .journey-choice .journey-scenery{grid-row:span 2;aspect-ratio:1.16}
+  .journey-choice button{grid-column:3;grid-row:1/3}
+  .journey-choice small{font-size:11px}
+  .journey-current{grid-template-columns:1fr}
+  .journey-current .journey-scenery{aspect-ratio:1.7}
+}

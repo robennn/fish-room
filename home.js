@@ -1,6 +1,7 @@
 import { renderDecor } from './shop-decor.js';
 import { createShop } from './shop-ui.js';
-import { roomRoutine, roomPlan } from './room-routine.js';
+import { roomSchedule } from './room-travel.js';
+import { showJourney } from './shop-travel.js';
 import { careValues } from './room-values.js';
 
 const url = 'https://injmrbbwmrglqlfttxve.supabase.co', apikey = 'sb_publishable_E14d1NdLTWl9XDgv0YQwPA_4zq06mEC';
@@ -21,29 +22,34 @@ for (const [key,label] of Object.entries(fields)) {
   line.append(label,value); cell.append(line,bar); $('stats').append(cell);
   bars[key] = {value,bar};
 }
+const backdrop=document.createElement('div');
+backdrop.className='journey-layer'; backdrop.hidden=true; backdrop.setAttribute('role','img');
+$('decor').after(backdrop);
 const showShop = createShop($('shop'),order=>visit(false,order),$('atlas'));
 function render() {
   const at = Date.now()+offset;
   const stats = careValues({bond:data.local+data.remote,chat:data.chat,pat:data.pat,gifts:data.shop?.gifts},at);
-  const current = roomRoutine(at,true);
+  const {routine:current,upcoming}=roomSchedule(data.shop?.journey,at);
+  showJourney(backdrop,data.shop?.journey,at);
   const recent = data.seen > 0 && at-data.seen < 75000;
   const task = recent && live[data.live];
+  const traveling = current.id==='travel';
   const index = scenes.indexOf(task ? task[0] : current.scene);
   $('atlas').style.transform = 'translate(' + (-index%3*100/3) + '%, ' + (-Math.floor(index/3)*50) + '%)';
   showShop(data.shop,scenes[index],at);
   renderDecor($('decor'),scenes[index],data.shop?.decor,data.shop?.garden,at);
   $('clock').textContent = clock(at);
-  $('origin').textContent = task ? '实时活动' : '小屋日常';
-  $('activity').textContent = task ? task[1] : current.title;
-  $('detail').textContent = task ? '等忙完了，再接着做手边的小事。' : current.description;
+  $('origin').textContent = traveling ? '虚拟出游' : task ? '实时活动' : '小屋日常';
+  $('activity').textContent = traveling ? current.title : task ? task[1] : current.title;
+  $('detail').textContent = traveling ? (task ? '旅途中也在处理消息或任务。' : current.description) : task ? '等忙完了，再接着做手边的小事。' : current.description;
   $('bond').textContent = 'Lv.' + stats.level + '　亲密度 ' + stats.bond + ' / ' + stats.nextBond;
-  $('status').textContent = (recent ? '电脑已连接' : '电脑暂未同步，按作息显示') + ' · 北京时间';
+  $('status').textContent = (recent ? '电脑已连接' : '电脑暂未同步，按云端进度显示') + ' · 北京时间';
   for (const [key,{value,bar}] of Object.entries(bars)) {
     value.textContent = stats[key]; bar.value = stats[key];
   }
   if (lastPlan !== current.until) {
     lastPlan = current.until;
-    $('plan').replaceChildren(...roomPlan(at,true).map(item=>{
+    $('plan').replaceChildren(...upcoming.map(item=>{
       const row = document.createElement('div'), time = document.createElement('time');
       row.className = 'item'; time.textContent = clock(item.since); row.append(time,item.title); return row;
     }));
@@ -72,7 +78,7 @@ async function visit(pat = false, order = null) {
     $('login').hidden = true; $('home').hidden = $('exit').hidden = false;
     $('notice').textContent = '';
     if (pat) {
-      const rest = ['sleep','nap'].includes(roomRoutine(data.now,true).id);
+      const rest = ['sleep','nap'].includes(roomSchedule(data.shop?.journey,data.now).routine.id);
       $('reply').textContent = data.rewarded ? (rest ? '唔……蹭蹭你的手。' : '嘿嘿，再靠近一点。') + ' ♡ +1' + (data.bonus ? ' 贝壳 +2' : '') : '头发要揉乱啦，等一会儿再来嘛。';
       clearTimeout(message); message = setTimeout(()=>{ $('reply').textContent=''; },4000);
     }
