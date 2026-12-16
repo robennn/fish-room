@@ -15,7 +15,15 @@ function valueAt(points, minute) {
   return score(a + (b - a) * (minute - start) / (end - start));
 }
 
-export function careValues({ bond, pat, chat }, at) {
+export const items = {
+  tea: ['热奶茶','energy',12,'杯子暖烘烘的，困意都跑掉了。'],
+  cake: ['草莓蛋糕','fullness',18,'第一口是草莓，第二口分你！'],
+  soap: ['泡泡浴球','hygiene',20,'泡泡飘到鼻尖上啦。'],
+  pencils: ['彩色铅笔','inspiration',20,'我想用这支蓝色画一小片海。'],
+  flowers: ['雏菊花束','mood',15,'放在窗边吧，一抬头就能看见。'],
+  whale: ['鲸鱼抱枕','mood',22,'今晚给小鲸鱼留半张床。'],
+};
+export function careValues({ bond, pat, chat, gifts = {} }, at) {
   const minute = ((at / MINUTE + 480) % 1440 + 1440) % 1440;
   const age = stamp => stamp && stamp <= at ? (at - stamp) / HOUR : Infinity;
   const apart = Math.min(age(pat), age(chat));
@@ -24,6 +32,15 @@ export function careValues({ bond, pat, chat }, at) {
     Math.max(0, 12 - age(pat) * 6) + Math.max(0, 8 - age(chat) * 4));
   const longing = apart === Infinity ? 20 : score(Math.min(85, apart * 4));
   const level = Math.floor(Math.sqrt(bond / 10)) + 1;
-  return { ...values, bond, level, nextBond: level * level * 10, mood, longing,
+  values.mood = mood;
+  let gift = null, latest = 0;
+  const boosts = {};
+  for (const [id,[name,stat,amount]] of Object.entries(items)) {
+    const stamp = gifts[id], elapsed = age(stamp);
+    if (elapsed < 2) boosts[stat] = Math.max(boosts[stat] || 0, amount * (1 - elapsed/2));
+    if (elapsed < .5 && stamp > latest) { latest = stamp; gift = name; }
+  }
+  for (const [stat,value] of Object.entries(boosts)) values[stat] = score(values[stat]+value);
+  return { ...values, bond, level, nextBond: level * level * 10, gift, longing,
     recentPat: age(pat) < 1 / 6 };
 }

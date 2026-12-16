@@ -1,0 +1,21 @@
+.shell-shop{grid-column:1/-1;margin:0;padding:20px;border:1px solid #e5e9df;border-radius:20px;background:linear-gradient(150deg,#fffdf6 15%,#f5faf9);color:#385764;font-size:14px;line-height:1.5}
+.shell-shop[hidden]{display:none}
+#home .shell-shop{margin-top:16px}
+.shell-top,.shell-tabs{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.shell-top strong{font-size:17px}
+.shell-shop button{background:#e5f2ef;border:0;border-radius:12px;font:inherit;font-size:13px;padding:9px 11px;color:#305c61;cursor:pointer;min-height:38px}
+.shell-shop button:disabled{cursor:default;opacity:.58}
+.shell-shop .shell-claim{background:#f8e5c2;color:#795022}
+.shell-note,.shell-help{color:#647d82;font-size:12px}
+.shell-help{margin-top:14px}.shell-help summary{cursor:pointer}
+.shell-tabs{margin:14px 0;padding:4px;border-radius:16px;background:#e9f0ef}
+.shell-tabs button{flex:1;background:transparent}
+.shell-tabs button[aria-pressed=true]{background:#fff;box-shadow:0 2px 7px #44544f12}
+.shell-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,138px),1fr));gap:10px}
+.shell-item{display:grid;gap:4px;text-align:center;padding:12px 6px;border-radius:15px;background:#fff;border:1px solid #e8ebe6}
+.shell-icon{font-size:28px}.shell-item strong{font-size:14px}
+.shell-item small{font-size:11px;color:#637983}
+.shell-item button{margin:5px 2px 0;background:#416b7b;color:white}
+.shell-item button:enabled:hover{background:#285463}
+.shell-msg:not(:empty),.shell-empty{grid-column:1/-1;padding:10px 12px;background:#ffeded;border-radius:12px;color:#914d60;font-size:13px;margin:0 0 10px}
+@media(max-width:480px){.shell-shop{padding:14px}.shell-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shell-item button{font-size:12px;padding:7px 3px}}

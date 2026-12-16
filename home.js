@@ -1,3 +1,4 @@
+import { createShop } from './shop-ui.js';
 import { roomRoutine, roomPlan } from './room-routine.js';
 import { careValues } from './room-values.js';
 
@@ -19,9 +20,11 @@ for (const [key,label] of Object.entries(fields)) {
   line.append(label,value); cell.append(line,bar); $('stats').append(cell);
   bars[key] = {value,bar};
 }
+const showShop = createShop($('shop'),order=>visit(false,order));
 function render() {
+  showShop(data.shop);
   const at = Date.now()+offset;
-  const stats = careValues({bond:data.local+data.remote,chat:data.chat,pat:data.pat},at);
+  const stats = careValues({bond:data.local+data.remote,chat:data.chat,pat:data.pat,gifts:data.shop?.gifts},at);
   const current = roomRoutine(at,true);
   const recent = data.seen > 0 && at-data.seen < 75000;
   const task = recent && live[data.live];
@@ -54,29 +57,31 @@ async function api(route, body) {
     res.status === 403 ? '当前账号没有小屋权限。' : '暂时无法同步，请检查网络或小屋配置。');
   return route.startsWith('/storage/') ? res.blob() : res.json();
 }
-async function visit(pat = false) {
-  if (busy || !session) return;
+async function visit(pat = false, order = null) {
+  if (busy || !session) return 'busy';
   busy = $('head').disabled = $('pat').disabled = true;
   try {
     if (session.expires_at * 1000 < Date.now()+60000) {
       session = await api('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token});
     }
-    data = await api('/rest/v1/rpc/fish_visit',{do_pat:pat});
+    data = order ? await api('/rest/v1/rpc/fish_shop',order) : await api('/rest/v1/rpc/fish_visit',{do_pat:pat});
     offset = data.now - Date.now();
     render();
     $('login').hidden = true; $('home').hidden = $('exit').hidden = false;
     $('notice').textContent = '';
     if (pat) {
       const rest = ['sleep','nap'].includes(roomRoutine(data.now,true).id);
-      $('reply').textContent = data.rewarded ? (rest ? '唔……蹭蹭你的手。' : '嘿嘿，再靠近一点。') + ' ♡ +1' : '头发要揉乱啦，等一会儿再来嘛。';
+      $('reply').textContent = data.rewarded ? (rest ? '唔……蹭蹭你的手。' : '嘿嘿，再靠近一点。') + ' ♡ +1' + (data.bonus ? ' 贝壳 +2' : '') : '头发要揉乱啦，等一会儿再来嘛。';
       clearTimeout(message); message = setTimeout(()=>{ $('reply').textContent=''; },4000);
     }
+    if (order) return data.status;
     if (!image) {
       const blob = await api('/storage/v1/object/authenticated/fish-home/room-atlas.png');
       image = URL.createObjectURL(blob);
       $('atlas').src = image; $('atlas').hidden = false;
     }
   } catch (e) {
+    if (order) throw e;
     $('notice').textContent = data && !image ? '插画暂未加载，请检查私有存储。' :
       (data ? '显示上次记录。' : '') + (e.name === 'Error' ? e.message : '网络连接中断，请稍后重试。');
   } finally { busy = $('head').disabled = $('pat').disabled = false; }
