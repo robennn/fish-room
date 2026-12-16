@@ -95,3 +95,19 @@
 .journey-event p{font-size:14px;color:#405b65}
 .journey-event button{flex:1 1 170px;background:#346574;color:white;min-height:40px;white-space:normal}
 .journey-event button+button{background:#8b5641}
+.shell-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.shell-tabs button,.shell-tabs button:nth-last-child(-n+2){grid-column:auto}
+.cat-card{grid-column:1/-1;display:grid;grid-template-columns:minmax(88px,30%) 1fr;gap:14px;align-items:center;padding:18px;border:1px solid #eadcc7;border-radius:18px;background:linear-gradient(130deg,#fff4df,#fffdf8 68%)}
+.cat-portrait{background:radial-gradient(circle,#ffe4bc 0 60%,transparent 61%);padding:8px 0}
+.cat-portrait svg{display:block;width:100%;max-width:155px;margin:auto}
+.cat-copy strong{display:block;font-size:19px;color:#754938;overflow-wrap:anywhere}
+.cat-copy p{margin:4px 0;font-size:14px;line-height:1.65}
+.cat-copy small,.cat-help{color:#746252;font-size:12px;line-height:1.65}
+.cat-copy span{font-size:13px;color:#975038}
+.cat-actions,.cat-name,.cat-help{grid-column:1/-1}
+.cat-actions,.cat-name{display:flex;gap:8px}
+.cat-actions button{flex:1}
+.cat-name input{min-width:0;flex:1;width:0;border:1px solid #dcccb6;border-radius:10px;background:#fffefa;padding:9px;color:#624b42;font:inherit;font-size:16px}
+.cat-name input::placeholder{font-size:12px}
+.cat-name button{background:#456e70;color:#fff}
+@media(max-width:420px){.cat-card{padding:12px;gap:10px}.cat-name input{padding:6px}.cat-actions button{padding:7px 4px}}

@@ -37,7 +37,7 @@ function render() {
   const index = scenes.indexOf(task ? task[0] : current.scene);
   $('atlas').style.transform = 'translate(' + (-index%3*100/3) + '%, ' + (-Math.floor(index/3)*50) + '%)';
   showShop(data.shop,scenes[index],at);
-  renderDecor($('decor'),scenes[index],data.shop?.decor,data.shop?.garden,at);
+  renderDecor($('decor'),scenes[index],data.shop?.decor,data.shop?.garden,at,data.shop?.cat);
   $('clock').textContent = clock(at);
   $('origin').textContent = traveling ? '虚拟出游' : task ? '实时活动' : current.autonomous ? '自己选的' : '小屋日常';
   $('activity').textContent = traveling ? current.title : task ? task[1] : current.title;

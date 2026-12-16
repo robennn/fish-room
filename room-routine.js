@@ -1,4 +1,4 @@
-import { careValues, gardenView } from './room-values.js';
+import { careValues, gardenView, catView } from './room-values.js';
 
 // Stable fictional room arrangements. No timers, model calls or real media playback.
 const MINUTE = 60000, ZONE = 8 * 3600000;
@@ -86,6 +86,13 @@ export function freeTime(slot, life) {
   const stats=careValues(life,since);
   const choose=(item,reason)=>({...slot,...item,autonomous:true,reason,
     description:reason+' '+item.description});
+  const cat=catView(life.cat,since);
+  if(cat && id==='morning-tea')
+    return choose(activity('cat-breakfast','tea','给'+cat.name+'添早饭','洗净小碗，再换一碗清水。','把小碗放稳，再听你说。'),'小家伙已经守在碗边啦。');
+  if(cat && id==='slow-wake' && roll%2===0)
+    return choose(activity('cat-brush','rest','给'+cat.name+'梳毛','刚梳好背上的毛，它就翻了个身。','放下小梳子，听你说。'),'午睡醒来，想和小猫一起伸个懒腰。');
+  if(cat && id==='evening-music')
+    return choose(activity('cat-supper','tea','照顾'+cat.name+'吃晚饭','添好猫粮，坐在旁边陪它慢慢吃。','把猫粮袋收好，转过来陪你。'),'小尾巴绕着脚踝转了两圈。');
   const plant=gardenView(life.garden,since);
   if(id==='wake-up' && plant && plant.water===since && plant.remaining>0)
     return choose(activity('water-pot','tea','给'+plant.name+'浇水','小水壶沿着盆边慢慢绕一圈。','先把水壶放好。'),'早上八点，该照顾窗台上的花啦。');

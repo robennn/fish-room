@@ -97,3 +97,22 @@ export function gardenPrompt(garden, at, scene) {
     parts.push('他已收下你送的'+blooms[letter.id].name+'花笺，不重复赠送');
   return parts.length?'小屋花园（虚拟）：'+parts.join('。')+'。只在相关时聊起，不假定实际快递或QQ送达。':'';
 }
+
+export function catView(cat, at) {
+  if (!/^[A-Za-z0-9一-鿿]{1,8}$/u.test(cat?.name || '') ||
+      !Number.isSafeInteger(cat.since) || at < cat.since) return null;
+  const day=t=>Math.floor((t+8*HOUR)/(24*HOUR));
+  const hour=new Date(at+8*HOUR).getUTCHours();
+  const wait=key=>Math.max(0,Math.ceil(((cat[key]||0)+HOUR-at)/MINUTE));
+  const feed=wait('feed_cat'), play=wait('play_cat');
+  const sleepy=hour<7 || hour===13 || hour>=23;
+  const latest=Math.max(cat.feed_cat||0,cat.play_cat||0);
+  const active=latest>0 && at>=latest && at-latest<10*MINUTE;
+  const pose=active ? latest===cat.play_cat?'play':'eat' : sleepy?'sleep':'sit';
+  const text={play:'正抱着毛线球翻来滚去。',eat:'吃了你给的小点心，正认真舔爪子。',sleep:'把鼻尖藏在尾巴里睡着了。',sit:[
+    '两只前爪并得整整齐齐，盯着窗外的小鸟。','抬起一只爪子，跟自己的影子打招呼。','刚把靠垫挤歪，又装作什么都没发生。'
+  ][(day(at)+hour)%3]}[pose];
+  const bond=cat.bond||0;
+  return {name:cat.name,days:day(at)-day(cat.since)+1,bond,feed,play,pose,text,
+    trust:bond>=20?'小跟班':bond>=8?'爱蹭你的手':bond>=3?'认得你的脚步':'好奇地看着你'};
+}
