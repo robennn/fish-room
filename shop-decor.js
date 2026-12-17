@@ -1,3 +1,4 @@
+import { roomSky } from './room-routine.js';
 import { flowerArt } from './shop-garden.js';
 import { kitten } from './shop-cat.js';
 import { placedDecor, blooms, gardenView, catView } from './room-values.js';
@@ -32,7 +33,7 @@ const art = {
   clock: shadow+`<path fill="#a87b58" d="M15 88V45A35 35 0 0 1 85 45V88Z"/><rect x="9" y="84" width="82" height="10" rx="4" fill="#dca678"/>
     <circle cx="50" cy="46" r="29" fill="#fff2d5" stroke="#815b4c" stroke-width="4"/>
     ${turn(12,i=>`<path d="M50 21v4" transform="rotate(${30*i} 50 46)"/>`)}
-    <path d="M39 39L50 46 62 31" fill="none" stroke-width="4"/><circle cx="50" cy="46" r="3" fill="#e0a454"/>`,
+    <path class="hour-hand" d="M50 46V32" stroke-width="4"/><path class="minute-hand" d="M50 46V25" stroke-width="3"/><circle cx="50" cy="46" r="3" fill="#e0a454"/>`,
   chime: `<path d="M50 0V80" stroke-width="1.5"/><path fill="#add9e1" fill-opacity=".9" d="M23 45C21 2 79 2 77 45Q50 54 23 45Z"/>
     <ellipse cx="50" cy="44" rx="27" ry="5" fill="#6a9cb1"/>
     <path d="M33 32Q34 23 41 21" stroke="#fff9dc" stroke-width="4" fill="none"/>
@@ -69,6 +70,49 @@ export function decorPositions(scene) {
   };
 }
 
+// The curtain and the reader occlude different parts of the glass in each panel.
+function atmosphere(scene,sky) {
+  const air=document.createElement('div');
+  air.className='room-air '+sky.phase+(sky.rain?' rainy':'');
+  air.setAttribute('aria-hidden','true');
+  const add=(parent,cls,x,y)=>{
+    const n=document.createElement('i');
+    n.className=cls;
+    if(x!=null){ n.style.left=x+'%'; n.style.top=y+'%'; }
+    parent.append(n);
+    return n;
+  };
+  const glass=add(air,'window-glass');
+  if(sky.rain||sky.phase==='night'){
+    for(let i=0;i<(sky.rain?26:9);i++){
+      const dot=add(glass,sky.rain?'rain-streak':'window-star',3+i*37%94,3+i*53%88);
+      dot.style.animationDelay=-(i*0.37)+'s';
+      dot.style.animationDuration=(sky.rain?0.76+i%5*0.08:3+i%4)+'s';
+    }
+  } else {
+    add(air,'sun-shaft');
+    for(let i=0;i<10;i++){
+      const dust=add(air,'room-mote',9+i*23%38,18+i*31%43);
+      dust.style.animationDelay=-i*1.7+'s';
+    }
+  }
+  add(air,'lamp-aura',63,10);
+  const cup={reading:[302,316],tea:[298,237],diary:[456,272]}[scene];
+  if(cup){
+    const steam=add(air,'cup-steam',cup[0]/5.12,cup[1]/5.12);
+    for(let i=0;i<3;i++) add(steam,'steam-wisp',i*30,0).style.animationDelay=-i*1.2+'s';
+  }
+  return air;
+}
+
+function setClock(layer,at){
+  const clock=layer.querySelector('.piece-clock');
+  if(!clock) return;
+  const minutes=Math.floor(at/60000)+480;
+  clock.querySelector('.hour-hand').setAttribute('transform','rotate('+(minutes%720/2)+' 50 46)');
+  clock.querySelector('.minute-hand').setAttribute('transform','rotate('+(minutes%60*6)+' 50 46)');
+}
+
 export function renderDecor(layer, scene, layout, garden, at=Date.now(), pet) {
   const visible = placedDecor(layout,scene);
   const plant=gardenView(garden,at), shelf=scene==='reading';
@@ -78,22 +122,24 @@ export function renderDecor(layer, scene, layout, garden, at=Date.now(), pet) {
   const cat=catView(pet,at);
   const bed=scene==='reading'||(scene==='rest' && layout?.whale);
   if(cat) visible.push({id:'cat',spot:bed?'床上':'扶手椅上',name:cat.name});
-  const key=scene+':'+(cat?.pose||'')+':'+visible.map(x=>x.id+x.name).join();
-  if(layer.dataset.decor===key) return;
+  const sky=roomSky(at);
+  const key=scene+':'+sky.phase+':'+sky.rain+':'+(cat?.pose||'')+':'+visible.map(x=>x.id+x.name).join();
+  if(layer.dataset.decor===key) return setClock(layer,at);
   layer.dataset.decor=key;
   layer.className='room-decor decor-'+scene;
   layer.setAttribute('role','img');
-  layer.setAttribute('aria-label',visible.map(x=>x.spot+'的'+x.name).join('、'));
-  layer.hidden=!visible.length;
+  layer.setAttribute('aria-label',['小屋天气：'+sky.label,...visible.map(x=>x.spot+'的'+x.name)].join('、'));
+  layer.hidden=false;
   const positions=decorPositions(scene);
   positions.cat=bed?[309,157,78]:[94,260,84];
   positions.pot=shelf?[253,114,38]:[40,184,55];
   positions.vase=shelf?[332,110,44]:[88,176,50];
-  layer.replaceChildren(...visible.map(({id})=>{
+  layer.replaceChildren(atmosphere(scene,sky),...visible.map(({id})=>{
     const [x,y,w]=positions[id];
     const piece=id==='cat'?kitten(cat.pose):id==='pot'?flowerArt(plant.id,plant.stage):id==='vase'?flowerArt(garden.vase,3,true):miniature(id);
     piece.style.left=x/5.12+'%'; piece.style.top=y/5.12+'%'; piece.style.width=w/5.12+'%';
     piece.classList.add('piece-'+id);
     return piece;
   }));
+  setClock(layer,at);
 }

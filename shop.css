@@ -126,3 +126,67 @@
 .cat-name input::placeholder{font-size:12px}
 .cat-name button{background:#456e70;color:#fff}
 @media(max-width:420px){.cat-card{padding:12px;gap:10px}.cat-name input{padding:6px}.cat-actions button{padding:7px 4px}}
+
+/* Moving layers sit between the original art and the room controls. */
+.room-climate{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:12px;color:#506f79}
+.room-climate button{background:transparent;color:#496871;border:1px solid #d9e4df;min-height:32px;padding:4px 10px;font-size:12px}
+.room-air,.room-air i{position:absolute;display:block;pointer-events:none}
+.room-air{inset:0;overflow:hidden}
+.room-air.morning{background:linear-gradient(125deg,#ffedaf33,transparent 68%)}
+.room-air.afternoon{background:linear-gradient(135deg,#fff1bf26,transparent 54%)}
+.room-air.evening{background:linear-gradient(120deg,#ffb05d4d,transparent 65%,#6747812b)}
+.room-air.night{background:linear-gradient(120deg,#242d615c,transparent 74%,#2d315235)}
+.room-air.rainy{background:linear-gradient(130deg,#4261874a,#455e8317)}
+.room-air.rainy.night{background:linear-gradient(130deg,#1b295968,#20244721)}
+.window-glass{left:5%;top:0;width:29%;height:45%;overflow:hidden;clip-path:polygon(47% 1%,83% 16%,100% 74%,94% 96%,11% 100%,1% 69%,28% 43%)}
+.decor-reading .window-glass{clip-path:polygon(47% 1%,83% 16%,100% 74%,83% 69%,52% 69%,30% 80%,8% 95%,2% 69%,28% 43%)}
+.decor-rest .window-glass{width:17%;left:6%;clip-path:polygon(69% 0,96% 9%,100% 96%,13% 100%,0 68%,43% 43%)}
+.night .window-glass{background:#24356966}
+.rainy .window-glass{background:#4e70924d}
+.window-star,.room-mote{width:4px;height:4px;border-radius:50%;background:#fffbea;box-shadow:0 0 5px 2px #fff4aeab;animation:room-twinkle 4s ease-in-out infinite}
+.window-star{clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);width:6px;height:7px}
+.rain-streak{width:1.5px;height:9%;border-radius:50%;background:linear-gradient(transparent,#effbff);animation:room-rain 1s linear infinite}
+.sun-shaft{inset:0;background:linear-gradient(120deg,transparent 14%,#fff7c33b 19%,transparent 21%,#fff6be30 24%,transparent 33%);mask-image:linear-gradient(transparent 8%,black 26%,transparent 88%);animation:room-sun 14s ease-in-out infinite alternate}
+.evening .sun-shaft{background:linear-gradient(132deg,transparent 20%,#ffd57a52 25%,transparent 37%)}
+.room-mote{width:3px;height:3px;animation:room-float 11s ease-in-out infinite}
+.lamp-aura{width:37%;height:37%;margin:-18.5%;border-radius:50%;background:radial-gradient(#fff6bda6,#ffbc5733 32%,transparent 68%);animation:room-lamp 5s ease-in-out infinite alternate}
+.cup-steam{width:5%;height:6%;margin-left:-2%}
+.steam-wisp{width:30%;height:64%;border-radius:50%;border-left:2px solid #fffdf4;opacity:0;animation:room-steam 3.6s infinite ease-out}
+.room-decor .piece-chime{transform-origin:50% 0;animation:room-sway 3.2s ease-in-out infinite alternate}
+.room-decor :is(.piece-pot,.piece-vase,.piece-flowers){transform-origin:50% 92%;animation:room-leaf 5s ease-in-out infinite alternate}
+.room-decor .piece-flags circle{animation:room-twinkle 3s ease-in-out infinite}
+.room-decor .piece-flags circle:nth-child(odd){animation-delay:-1.5s}
+.kit-tail{transform-origin:93px 95px;animation:kit-tail 4.5s ease-in-out infinite}
+.kit-eyes{transform-origin:64px 44px;animation:kit-blink 5.4s ease-in-out infinite}
+.kit-head{transform-origin:64px 72px;animation:kit-look 9s ease-in-out infinite}
+.kitten-play .kit-tail{animation-duration:1.6s}
+.kitten-play .kit-head{animation-duration:3s}
+.kitten-eat .kit-head{animation:kit-nibble 1.8s ease-in-out infinite}
+.kitten-sleep .kit-head{animation:kit-breathe 3.8s ease-in-out infinite}
+.kitten-sleep .kit-tail{animation:none}
+@keyframes room-twinkle{0%,100%{opacity:.24}50%{opacity:1}}
+@keyframes room-rain{from{transform:translate(950%,-1200%) rotate(5deg)}to{transform:translate(-950%,1200%) rotate(5deg)}}
+@keyframes room-float{0%,100%{opacity:0}35%,65%{opacity:.9}50%{transform:translate(13px,-17px)}90%{transform:translate(3px,-32px)}}
+@keyframes room-sun{from{transform:translateX(-5%);opacity:.55}to{transform:translateX(7%);opacity:1}}
+@keyframes room-lamp{from{opacity:.45}to{opacity:1}}
+@keyframes room-steam{0%{transform:translateY(0)}20%{opacity:.78}50%{transform:translate(50%,-85%) rotate(15deg)}100%{opacity:0;transform:translate(-30%,-170%) rotate(-20deg)}}
+@keyframes room-sway{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
+@keyframes room-leaf{from{transform:rotate(-1.5deg)}to{transform:rotate(2deg)}}
+@keyframes kit-tail{0%,60%,100%{transform:rotate(0)}25%{transform:rotate(-16deg)}76%{transform:rotate(6deg)}}
+@keyframes kit-blink{0%,45%,49%,100%{transform:scaleY(1)}47%{transform:scaleY(.08)}}
+@keyframes kit-look{0%,48%,94%,100%{transform:rotate(0)}60%,78%{transform:rotate(-7deg)}}
+@keyframes kit-nibble{0%,65%,100%{transform:translateY(0)}32%{transform:translateY(7px) rotate(4deg)}}
+@keyframes kit-breathe{50%{transform:translateY(-2px)}}
+.journey-layer .trip-boat{transform-origin:84px 153px;animation:trip-sail 6s ease-in-out infinite alternate}
+.journey-layer .trip-fireflies{animation:trip-glow 5s ease-in-out infinite alternate}
+.journey-layer .trip-star,.journey-layer circle:nth-child(3n){animation:room-twinkle 3.8s ease-in-out infinite}
+.journey-layer circle:nth-child(6n){animation-delay:-2s}
+@keyframes trip-sail{from{transform:translate(-6px,2px) rotate(-3deg)}to{transform:translate(8px,-2px) rotate(3deg)}}
+@keyframes trip-glow{from{transform:translate(-4px,4px);opacity:.35}to{transform:translate(6px,-10px);opacity:1}}
+.room-still :is(.room-decor,.kitten,.journey-layer) *{animation-play-state:paused!important}
+.room-decor:has(+.journey-layer:not([hidden])){visibility:hidden}
+.room-decor:has(+.journey-layer:not([hidden])) *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){
+  :is(.room-decor,.kitten,.journey-layer) *{animation:none!important}
+  .room-climate button{display:none}
+}

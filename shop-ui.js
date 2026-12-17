@@ -1,3 +1,4 @@
+import { roomSky } from './room-routine.js';
 import { drawBond } from './shop-bond.js';
 import { catPanel } from './shop-cat.js';
 import { catView } from './room-values.js';
@@ -38,7 +39,22 @@ export function createShop(root, submit, picture) {
   feedback.setAttribute('role','status');
   const help=el('details','shell-help');
   help.append(el('summary','','贝壳和礼物怎么用？'),el('p','','初始 30 枚，每天可领 12 枚。每天前 3 次有效摸头各得 2 枚，北京时间零点重置。购买后从背包送出，亲密度永久增加，其他加成在两小时内逐渐消退，同一属性取最高值，上限 100。'));
-  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab,travelTab,catTab,bondTab); root.append(top,note,tabs,feedback,preview,grid,help);
+  const climate=el('div','room-climate'), weather=el('span',''), motion=el('button','');
+  const pref='fish-room-still';
+  let still=false;
+  try { still=localStorage.getItem(pref)==='1'; } catch {}
+  function applyMotion(){
+    document.documentElement.classList.toggle('room-still',still);
+    motion.textContent=still?'开启动效':'暂停动效';
+  }
+  motion.onclick=()=>{
+    still=!still;
+    applyMotion();
+    try { localStorage.setItem(pref,still?'1':'0'); } catch {}
+  };
+  applyMotion();
+  climate.append(weather,motion);
+  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab,travelTab,catTab,bondTab); root.append(top,note,climate,tabs,feedback,preview,grid,help);
   root.hidden=true;
   travelTab.onclick=()=>switchTab('travel');
   gardenTab.onclick=()=>switchTab('garden');
@@ -122,6 +138,7 @@ export function createShop(root, submit, picture) {
   function bond(id) { return catalog[id][1]===24 ? 3 : catalog[id][1]===12 ? 2 : 1; }
   function draw() {
     if(!state) return;
+    weather.textContent='小屋天气 · '+roomSky(now).label;
     showPreview();
     const bag=tab==='bag';
     const trip=state.journey?.trip;

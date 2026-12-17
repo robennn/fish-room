@@ -11,8 +11,8 @@ const skies={
     <path d="M0 127Q83 108 178 124T320 117V222Q136 177 0 256Z" fill="#4da2af"/>
     <path d="M0 159Q143 128 320 158V219Q125 205 0 246Z" fill="#7accc7"/>
     <path d="M-5 214Q83 180 171 202T327 208" stroke="#fff4d7" stroke-width="8" fill="none"/>
-    <path fill="#fffaf0" d="M88 142V69L49 139ZM94 139V94L119 139Z"/>
-    <path fill="#955d4d" d="M43 146H127L111 157H58Z"/>
+    <g class="trip-boat"><path fill="#fffaf0" d="M88 142V69L49 139ZM94 139V94L119 139Z"/>
+    <path fill="#955d4d" d="M43 146H127L111 157H58Z"/></g>
     <path stroke="#fff1c9" stroke-width="3" stroke-linecap="round" d="M180 144h36m-14 9h42m-58 9h29m-24 10h12M42 173h63m-50 7h27"/>
     <path stroke="#466677" stroke-width="2.4" fill="none" d="M124 63q9-3 14 6 3-10 14-11m-4 24q6-1 10 5 4-7 10-7"/>`,
   grove:`<path fill="#ffe6b0" d="M0 0h320v320H0z"/>
@@ -23,7 +23,7 @@ const skies={
     ${trees(47,173,2.6)}${trees(100,165,1.5)}${trees(272,172,2.5)}${trees(229,143,1.5)}
     <path d="M105 169Q165 152 219 175M105 155Q165 138 219 161M109 151v21m25-27v22m52-19v21m28-12v20" fill="none" stroke="#98674a" stroke-width="5"/>
     ${trees(1,257,3)}${trees(303,257,3.7)}
-    <path d="M42 214l3-8 3 8-3 8zM87 191l3-8 3 8-3 8zM221 109l3-8 3 8-3 8z" fill="#ffe6a4"/>`,
+    <path class="trip-fireflies" d="M42 214l3-8 3 8-3 8zM87 191l3-8 3 8-3 8zM221 109l3-8 3 8-3 8z" fill="#ffe6a4"/>`,
   peak:`<path fill="#343756" d="M0 0h320v320H0z"/>
     ${Array.from({length:40},(_,i)=>'<circle fill="#ffebbd" cx="'+(i*73%320)+'" cy="'+(i*37%140)+'" r="'+(i%3*.6+.5)+'"/>').join('')}
     <path fill="#fff2c5" d="M233 50a37 37 0 1 0 34 53Q215 106 233 50"/>
@@ -33,7 +33,7 @@ const skies={
     <path fill="#29374d" d="M0 162Q117 225 320 151V320H0Z"/>
     <path stroke="#ffd395" stroke-dasharray="3 7" stroke-width="4" d="M-1 190Q80 169 136 194T320 174" fill="none"/>
     <path fill="#f8bf82" d="M100 138H149V181H100Z"/><path fill="#663e51" d="M88 142L124 111 161 142ZM115 181V154H130V181Z"/>
-    <path d="M55 66l4 10 11 4-11 3-4 11-3-11-10-3 10-4Z" fill="#fff4cb"/>`,
+    <path class="trip-star" d="M55 66l4 10 11 4-11 3-4 11-3-11-10-3 10-4Z" fill="#fff4cb"/>`,
 };
 
 function landscape(id) {

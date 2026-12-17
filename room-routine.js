@@ -76,13 +76,23 @@ export function roomPlan(at, withCare = false) {
   return next;
 }
 
+// The illustration and the day's plans share the same fictional weather.
+export function roomSky(at) {
+  const local=at+ZONE;
+  const hour=new Date(local).getUTCHours();
+  const phase=hour<7||hour>=20?'night':hour<11?'morning':hour<17?'afternoon':'evening';
+  const rain=hash('sky:'+Math.floor(local/86400000))%4===0;
+  const label={morning:'晨光',afternoon:'午后',evening:'晚霞',night:'星夜'}[phase];
+  return {phase,rain,label:rain?(phase==='night'?'夜雨':'小雨'):label};
+}
+
 // Resolve the same free-time slot on both clients, including while the bot is offline.
 export function freeTime(slot, life) {
   if (!life) return slot;
   const {since, id}=slot;
   const day=Math.floor((since+ZONE)/86400000);
   const roll=hash(day+':'+id);
-  const rainy=hash('sky:'+day)%4===0;
+  const rainy=roomSky(since).rain;
   const stats=careValues(life,since);
   const choose=(item,reason)=>({...slot,...item,autonomous:true,reason,
     description:reason+' '+item.description});
