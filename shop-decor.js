@@ -1,7 +1,7 @@
 import { roomSky } from './room-routine.js';
 import { flowerArt } from './shop-garden.js';
 import { kitten } from './shop-cat.js';
-import { placedDecor, blooms, gardenView, catView } from './room-values.js';
+import { decorPositions, placedDecor, blooms, gardenView, catView } from './room-values.js';
 
 // Each miniature uses a 100 × 100 view box. Anchors are in the original 512px scene.
 const line = '#615466';
@@ -59,17 +59,6 @@ export function miniature(id, box='0 0 100 100') {
   return svg;
 }
 
-export function decorPositions(scene) {
-  const desk = scene==='reading' || scene==='rest';
-  return {
-    whale: scene==='rest' ? [70,248,84] : [231,151,69],
-    flowers: desk ? [404,188,51] : [126,169,59],
-    pencils: [279,69,43], clock:[343,68,42],
-    chime:[119,82,69], flags:[35,21,154],
-    cabinet: scene==='reading' ? [233,223,70] : [205,211,62],
-  };
-}
-
 // The curtain and the reader occlude different parts of the glass in each panel.
 function atmosphere(scene,sky) {
   const air=document.createElement('div');
@@ -120,8 +109,7 @@ export function renderDecor(layer, scene, layout, garden, at=Date.now(), pet) {
   if(plant) visible.push({id:'pot',spot,name:plant.name+'（'+plant.label+'）'});
   if(Object.hasOwn(blooms,garden?.vase)) visible.push({id:'vase',spot,name:blooms[garden.vase].name+'花瓶'});
   const cat=catView(pet,at);
-  const bed=scene==='reading'||(scene==='rest' && layout?.whale);
-  if(cat) visible.push({id:'cat',spot:bed?'床上':'扶手椅上',name:cat.name});
+  if(cat) visible.push({id:'cat',spot:shelf?'床上':'扶手椅上',name:cat.name});
   const sky=roomSky(at);
   const key=scene+':'+sky.phase+':'+sky.rain+':'+(cat?.pose||'')+':'+visible.map(x=>x.id+x.name).join();
   if(layer.dataset.decor===key) return setClock(layer,at);
@@ -131,9 +119,6 @@ export function renderDecor(layer, scene, layout, garden, at=Date.now(), pet) {
   layer.setAttribute('aria-label',['小屋天气：'+sky.label,...visible.map(x=>x.spot+'的'+x.name)].join('、'));
   layer.hidden=false;
   const positions=decorPositions(scene);
-  positions.cat=bed?[309,157,78]:[94,260,84];
-  positions.pot=shelf?[253,114,38]:[40,184,55];
-  positions.vase=shelf?[332,110,44]:[88,176,50];
   layer.replaceChildren(atmosphere(scene,sky),...visible.map(({id})=>{
     const [x,y,w]=positions[id];
     const piece=id==='cat'?kitten(cat.pose):id==='pot'?flowerArt(plant.id,plant.stage):id==='vase'?flowerArt(garden.vase,3,true):miniature(id);

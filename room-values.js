@@ -25,9 +25,35 @@ export const decorCatalog = {
   flags: ['星月挂饰','窗帘',16],
   cabinet: ['暖灯床头柜','床边',22],
 };
+// Coordinates in one 512px atlas tile. Keep the chair free for the reader
+// and the entire bed free while she sleeps. Each item has its own slot.
+export function decorPositions(scene) {
+  const reading=scene==='reading';
+  const chair=scene==='rest'||scene==='tea';
+  const beds={
+    reading:[232,152,65], chat:[230,159,60],
+    voice:[230,159,60], diary:[219,166,51],
+  };
+  const cabinets={
+    reading:[240,222,62], tea:[174,230,45], rest:[171,244,41],
+    chat:[203,224,56], voice:[203,224,56], diary:[194,225,53],
+  };
+  return {
+    whale:chair?[14,247,70]:beds[scene],
+    cat:reading?[309,156,78]:[89,266,76],
+    cabinet:cabinets[scene],
+    flowers:reading||scene==='rest'?[404,188,51]:[130,180,46],
+    pot:reading?[253,116,33]:[37,188,44],
+    vase:reading?[297,116,33]:[84,184,42],
+    chime:reading?[119,81,57]:[104,82,69],
+    flags:[124,6,100],
+    pencils:[279,69,43], clock:[343,68,42],
+  };
+}
+
 export function placedDecor(decor, scene) {
   return Object.entries(decorCatalog).filter(([id])=>decor?.[id] === true).map(([id,[name,spot]])=>{
-    if (id==='whale' && scene==='rest') spot='扶手椅上';
+    if (id==='whale' && ['rest','tea'].includes(scene)) spot='扶手椅上';
     if (id==='flowers' && ['reading','rest'].includes(scene)) spot='书桌上';
     return {id,name,spot};
   });
