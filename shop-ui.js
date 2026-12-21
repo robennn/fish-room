@@ -1,3 +1,5 @@
+import { drawCompany } from './shop-company.js';
+import { activeCompany } from './room-company.js';
 import { mailView } from './room-post.js';
 import { drawPost, drawMail } from './shop-post.js';
 import { drawKitchen } from './shop-kitchen.js';
@@ -15,7 +17,7 @@ import { items, decorCatalog, placedDecor } from './room-values.js';
 
 const labels = {energy:'精力',fullness:'饱腹',hygiene:'清洁',inspiration:'灵感',mood:'心情'};
 const catalog = {tea:['🧋',6],cake:['🍰',8],soap:['🫧',8],pencils:['🖍️',12],flowers:['💐',12],whale:['🐳',24]};
-const errors = { sealed:'已经有一封信在等你了。',written:'这张卡已经写过回信啦。',too_soon:'还没到拆信时间哦。', tasted:'这道点心已收录啦。', old_menu:'菜单已换新，请刷新再试。', lit:'今天的星图已经收录，奖励只领一次哦。', wrong_sky:'星图已变化，请刷新再试。', paid:'今天已经给过零花钱了。', bad_date:'请选择 1900 年起至今天的有效日期。', bond_locked:'亲密度还没达到这一章。', together_done:'今天已经约会过啦，明天再来吧。', bad_name:'请用 1～8 个汉字、字母或数字取名。', no_cat:'请先给小猫取名。', cat_rest:'让小猫歇一会儿吧。', early:'还没到奇遇地点。', home:'已经到家啦，可以打开行囊了。', pending:'先陪她走完这一趟，回来打开行囊吧。', limit:'今天的两趟旅行都出发了，明天再来吧。', away:'还在路上，等她回来再打开吧。', occupied:'已有一盆花在生长。', watered:'这盆花已经帮忙浇过了。', bloomed:'花已经开啦。', growing:'还没到开花的时候。', owned:'这件家具已经有了。', locked:'还没解锁这件摆设。', busy:'小屋正在同步，稍后再试。', stale:'背包刚有变化，已更新，请重新选择。', claimed:'今天已经领过了。', poor:'贝壳不够啦。', empty:'背包里没有这件礼物。', full:'这件礼物已经有 99 件啦。' };
+const errors = { running:'已经在陪伴中，请先结束这次陪伴。', finished:'这次陪伴已结束，请查看日历。', sealed:'已经有一封信在等你了。',written:'这张卡已经写过回信啦。',too_soon:'还没到拆信时间哦。', tasted:'这道点心已收录啦。', old_menu:'菜单已换新，请刷新再试。', lit:'今天的星图已经收录，奖励只领一次哦。', wrong_sky:'星图已变化，请刷新再试。', paid:'今天已经给过零花钱了。', bad_date:'请选择 1900 年起至今天的有效日期。', bond_locked:'亲密度还没达到这一章。', together_done:'今天已经约会过啦，明天再来吧。', bad_name:'请用 1～8 个汉字、字母或数字取名。', no_cat:'请先给小猫取名。', cat_rest:'让小猫歇一会儿吧。', early:'还没到奇遇地点。', home:'已经到家啦，可以打开行囊了。', pending:'先陪她走完这一趟，回来打开行囊吧。', limit:'今天的两趟旅行都出发了，明天再来吧。', away:'还在路上，等她回来再打开吧。', occupied:'已有一盆花在生长。', watered:'这盆花已经帮忙浇过了。', bloomed:'花已经开啦。', growing:'还没到开花的时候。', owned:'这件家具已经有了。', locked:'还没解锁这件摆设。', busy:'小屋正在同步，稍后再试。', stale:'背包刚有变化，已更新，请重新选择。', claimed:'今天已经领过了。', poor:'贝壳不够啦。', empty:'背包里没有这件礼物。', full:'这件礼物已经有 99 件啦。' };
 function el(tag, cls, text='') {
   const node=document.createElement(tag);
   node.className=cls; node.textContent=text;
@@ -27,6 +29,8 @@ export function createShop(root, submit, picture) {
   const top=el('div','shell-top'), wallet=el('strong',''), claim=el('button','shell-claim');
   const tabs=el('div','shell-tabs'), store=el('button','','礼物商店'), pack=el('button','');
   let now;
+  const companyTab=el('button','company-tab','陪伴模式'), company={mode:'work',minutes:30,offset:0};
+  companyTab.onclick=()=>switchTab('company');
   const mailTab=el('button','mail-tab','时光信箱'), envelope={hours:1};
   mailTab.onclick=()=>switchTab('mail');
   const postTab=el('button','post-tab','明信片工坊'), design=[0,0,0];
@@ -72,7 +76,9 @@ export function createShop(root, submit, picture) {
   };
   applyMotion();
   climate.append(weather,motion);
-  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab,travelTab,catTab,bondTab,albumTab,studioTab,starTab,kitchenTab,postTab,mailTab); root.append(top,note,climate,tabs,feedback,preview,grid,help);
+  const lights=el('div','pair-lights','✧ ︶ ☆ ︶ ✧ ︶ ☾ ︶ ✧ ︶ ☆ ︶ ✧');
+  lights.setAttribute('aria-label','陪伴三十小时 · 窗边星灯');
+  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab,travelTab,catTab,bondTab,albumTab,studioTab,starTab,kitchenTab,postTab,mailTab,companyTab); root.append(top,note,climate,lights,tabs,feedback,preview,grid,help);
   root.hidden=true;
   travelTab.onclick=()=>switchTab('travel');
   gardenTab.onclick=()=>switchTab('garden');
@@ -137,6 +143,8 @@ export function createShop(root, submit, picture) {
       else if(action==='cook') feedback.textContent='点心做好啦，食谱已更新。';
       else if(action==='starlight') feedback.textContent='星图已收录，贝壳 +2，亲密度 +1。';
       else if(action==='allowance') feedback.textContent='已把 '+item+' 枚贝壳放进她的小钱包。';
+      else if(action==='accompany') feedback.textContent='开始啦，我会安静陪着你。';
+      else if(action==='end_company') feedback.textContent='今天先到这里，实际陪伴时间已记下。';
       else if(action==='seal') feedback.textContent='明信片已经封好啦。';
       else if(action==='unseal') feedback.textContent='已拆开，回信留在信箱里。';
       else if(action==='withdraw') feedback.textContent='已取消这次封存。';
@@ -171,7 +179,10 @@ export function createShop(root, submit, picture) {
     const timeKey=(tab==='kitchen'||tab==='stars'||tab==='bond'||tab==='album'||tab==='studio')?Math.floor((now+28800000)/86400000):tab==='cat' ? cat : tab==='travel' ? [Math.floor(now/30000),trip && now>=trip.back,trip && now>=trip.at+(trip.back-trip.at)/3] : tab==='garden'&&state.garden?.pot ? [Math.floor(now/60000),now>=state.garden.pot.ready] : null;
     const ready=mailView(state,now).pending?.ready;
     mailTab.textContent=ready?'✉ 有信可拆':'时光信箱';
-    const key=JSON.stringify([tab,trial,scene,state,timeKey,ready]);
+    lights.hidden=!(state.relationship?.company?.total>=108000000);
+    const run=activeCompany(state,now);
+    companyTab.textContent=run?'陪伴中 · '+Math.ceil((run.due-now)/60000)+' 分钟':'陪伴模式';
+    const key=JSON.stringify([tab,trial,scene,state,timeKey,ready,!!run,tab==='company'&&Math.floor((now+28800000)/86400000)]);
     if(key===rendered || ((tab==='cat'||tab==='bond') && !busy && grid.querySelector('input:focus'))) return;
     rendered=key;
     wallet.textContent='🐚  '+state.shells+' 枚贝壳';
@@ -193,8 +204,10 @@ export function createShop(root, submit, picture) {
     kitchenTab.setAttribute('aria-pressed',String(tab==='kitchen'));
     postTab.setAttribute('aria-pressed',String(tab==='post'));
     mailTab.setAttribute('aria-pressed',String(tab==='mail'));
-    help.hidden=tab==='mail'||tab==='post'||tab==='kitchen'||tab==='stars'||tab==='studio'||tab==='album'||tab==='bond'||tab==='cat'||tab==='decor'||tab==='garden'||tab==='travel';
+    companyTab.setAttribute('aria-pressed',String(tab==='company'));
+    help.hidden=tab==='company'||tab==='mail'||tab==='post'||tab==='kitchen'||tab==='stars'||tab==='studio'||tab==='album'||tab==='bond'||tab==='cat'||tab==='decor'||tab==='garden'||tab==='travel';
     grid.replaceChildren();
+    if(tab==='company') return drawCompany(grid,state,now,act,company);
     if(tab==='mail') return drawMail(grid,state,now,act,envelope,switchTab);
     if(tab==='post') return drawPost(grid,state,act,design);
     if(tab==='kitchen') return drawKitchen(grid,state,now,act,cooking);
