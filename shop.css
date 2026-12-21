@@ -251,3 +251,19 @@ body.treasure-view .stats{display:none}
 .inner-book section p{white-space:normal;line-height:1.9}
 .inner-book details{padding:12px;background:#fff4e5;border-radius:12px}
 .inner-book .button{margin:8px;font-size:12px}
+
+.shell-tabs:has(.star-tab) .star-tab{grid-column:1/-1;background:#e9e3fa;color:#534084}
+.shell-tabs .star-tab[aria-pressed=true]{background:#453873;color:white}
+.star-night{grid-column:1/-1;min-width:0;padding:18px;border-radius:20px;color:#fff9e3;background:radial-gradient(ellipse at 90% 12%,#584879,transparent 50%),linear-gradient(155deg,#171e40,#273969);text-align:center;font-size:14px;line-height:1.6}
+.star-head,.star-actions,.star-album{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:center}
+.star-head{justify-content:space-between;font-size:13px}
+.star-head strong{font-size:20px;letter-spacing:2px}
+.star-night p,.star-night small{display:block;color:#dadff8;margin:10px 0}
+.star-lights{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:275px;margin:16px auto}
+.star-lights button{font-size:34px;line-height:1;aspect-ratio:1;padding:0;border-radius:22%;color:#a1b0d6;background:#0e15355c;border:1px solid #939ed65c;touch-action:manipulation}
+.star-lights button.lit{color:#ffedaa;background:radial-gradient(#d28f6e80,#69599555);text-shadow:0 0 12px #ffda78;border-color:#f4cc876e}
+.star-lights button.suggest{outline:3px dashed #ffda78;outline-offset:-5px}
+.star-lights button:disabled{opacity:1}
+.star-actions button{background:#ffe6ac;color:#45365c}
+.star-speech{border-radius:12px;background:#ffffff11;padding:10px;margin:12px 0}
+.star-album button{font-size:12px;padding:5px 8px;min-height:32px;color:#ffe7ab;background:#ffffff15}

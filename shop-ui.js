@@ -1,3 +1,4 @@
+import { drawStars } from './shop-stars.js';
 import { roomSky } from './room-routine.js';
 import { drawStudio } from './shop-studio.js';
 import { drawAlbum } from './shop-album.js';
@@ -11,7 +12,7 @@ import { items, decorCatalog, placedDecor } from './room-values.js';
 
 const labels = {energy:'精力',fullness:'饱腹',hygiene:'清洁',inspiration:'灵感',mood:'心情'};
 const catalog = {tea:['🧋',6],cake:['🍰',8],soap:['🫧',8],pencils:['🖍️',12],flowers:['💐',12],whale:['🐳',24]};
-const errors = { paid:'今天已经给过零花钱了。', bad_date:'请选择 1900 年起至今天的有效日期。', bond_locked:'亲密度还没达到这一章。', together_done:'今天已经约会过啦，明天再来吧。', bad_name:'请用 1～8 个汉字、字母或数字取名。', no_cat:'请先给小猫取名。', cat_rest:'让小猫歇一会儿吧。', early:'还没到奇遇地点。', home:'已经到家啦，可以打开行囊了。', pending:'先陪她走完这一趟，回来打开行囊吧。', limit:'今天的两趟旅行都出发了，明天再来吧。', away:'还在路上，等她回来再打开吧。', occupied:'已有一盆花在生长。', watered:'这盆花已经帮忙浇过了。', bloomed:'花已经开啦。', growing:'还没到开花的时候。', owned:'这件家具已经有了。', locked:'还没解锁这件摆设。', busy:'小屋正在同步，稍后再试。', stale:'背包刚有变化，已更新，请重新选择。', claimed:'今天已经领过了。', poor:'贝壳不够啦。', empty:'背包里没有这件礼物。', full:'这件礼物已经有 99 件啦。' };
+const errors = { lit:'今天的星图已经收录，奖励只领一次哦。', wrong_sky:'星图已变化，请刷新再试。', paid:'今天已经给过零花钱了。', bad_date:'请选择 1900 年起至今天的有效日期。', bond_locked:'亲密度还没达到这一章。', together_done:'今天已经约会过啦，明天再来吧。', bad_name:'请用 1～8 个汉字、字母或数字取名。', no_cat:'请先给小猫取名。', cat_rest:'让小猫歇一会儿吧。', early:'还没到奇遇地点。', home:'已经到家啦，可以打开行囊了。', pending:'先陪她走完这一趟，回来打开行囊吧。', limit:'今天的两趟旅行都出发了，明天再来吧。', away:'还在路上，等她回来再打开吧。', occupied:'已有一盆花在生长。', watered:'这盆花已经帮忙浇过了。', bloomed:'花已经开啦。', growing:'还没到开花的时候。', owned:'这件家具已经有了。', locked:'还没解锁这件摆设。', busy:'小屋正在同步，稍后再试。', stale:'背包刚有变化，已更新，请重新选择。', claimed:'今天已经领过了。', poor:'贝壳不够啦。', empty:'背包里没有这件礼物。', full:'这件礼物已经有 99 件啦。' };
 function el(tag, cls, text='') {
   const node=document.createElement(tag);
   node.className=cls; node.textContent=text;
@@ -23,6 +24,8 @@ export function createShop(root, submit, picture) {
   const top=el('div','shell-top'), wallet=el('strong',''), claim=el('button','shell-claim');
   const tabs=el('div','shell-tabs'), store=el('button','','礼物商店'), pack=el('button','');
   let now;
+  const starTab=el('button','star-tab','✦ 一起点星'), game={};
+  starTab.onclick=()=>switchTab('stars');
   const studioTab=el('button','studio-tab','她的生活'), studio={filter:'作品集',limit:6};
   studioTab.onclick=()=>switchTab('studio');
   const albumTab=el('button','album-tab','☆ 回忆宝盒'), album={filter:'全部'};
@@ -60,7 +63,7 @@ export function createShop(root, submit, picture) {
   };
   applyMotion();
   climate.append(weather,motion);
-  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab,travelTab,catTab,bondTab,albumTab,studioTab); root.append(top,note,climate,tabs,feedback,preview,grid,help);
+  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab,travelTab,catTab,bondTab,albumTab,studioTab,starTab); root.append(top,note,climate,tabs,feedback,preview,grid,help);
   root.hidden=true;
   travelTab.onclick=()=>switchTab('travel');
   gardenTab.onclick=()=>switchTab('garden');
@@ -122,6 +125,7 @@ export function createShop(root, submit, picture) {
         delete draft.value;
         feedback.textContent=action==='adopt'?item+'，欢迎回家！':'以后就叫你'+item+'啦。';
       }
+      else if(action==='starlight') feedback.textContent='星图已收录，贝壳 +2，亲密度 +1。';
       else if(action==='allowance') feedback.textContent='已把 '+item+' 枚贝壳放进她的小钱包。';
       else if(action==='star'||action==='unstar') feedback.textContent=action==='star'?'已放进回忆宝盒。':'已取消收藏，原件仍在。';
       else if(action==='address') feedback.textContent=item==='lamp'?'已恢复默认称呼。':'专属称呼已记住啦。';
@@ -151,7 +155,7 @@ export function createShop(root, submit, picture) {
     const bag=tab==='bag';
     const trip=state.journey?.trip;
     const cat=tab==='cat' ? catView(state.cat,now) : null;
-    const timeKey=(tab==='bond'||tab==='album'||tab==='studio')?Math.floor((now+28800000)/86400000):tab==='cat' ? cat : tab==='travel' ? [Math.floor(now/30000),trip && now>=trip.back,trip && now>=trip.at+(trip.back-trip.at)/3] : tab==='garden'&&state.garden?.pot ? [Math.floor(now/60000),now>=state.garden.pot.ready] : null;
+    const timeKey=(tab==='stars'||tab==='bond'||tab==='album'||tab==='studio')?Math.floor((now+28800000)/86400000):tab==='cat' ? cat : tab==='travel' ? [Math.floor(now/30000),trip && now>=trip.back,trip && now>=trip.at+(trip.back-trip.at)/3] : tab==='garden'&&state.garden?.pot ? [Math.floor(now/60000),now>=state.garden.pot.ready] : null;
     const key=JSON.stringify([tab,trial,scene,state,timeKey]);
     if(key===rendered || ((tab==='cat'||tab==='bond') && !busy && grid.querySelector('input:focus'))) return;
     rendered=key;
@@ -170,8 +174,10 @@ export function createShop(root, submit, picture) {
     bondTab.setAttribute('aria-pressed',String(tab==='bond'));
     albumTab.setAttribute('aria-pressed',String(tab==='album'));
     studioTab.setAttribute('aria-pressed',String(tab==='studio'));
-    help.hidden=tab==='studio'||tab==='album'||tab==='bond'||tab==='cat'||tab==='decor'||tab==='garden'||tab==='travel';
+    starTab.setAttribute('aria-pressed',String(tab==='stars'));
+    help.hidden=tab==='stars'||tab==='studio'||tab==='album'||tab==='bond'||tab==='cat'||tab==='decor'||tab==='garden'||tab==='travel';
     grid.replaceChildren();
+    if(tab==='stars') return drawStars(grid,state,now,act,game);
     if(tab==='studio') return drawStudio(grid,state,now,act,studio);
     if(tab==='album') return drawAlbum(grid,state,now,act,album);
     if(tab==='bond') return drawBond(grid,state,now,act,book);
