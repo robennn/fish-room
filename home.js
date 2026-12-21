@@ -1,3 +1,4 @@
+import { innerView } from './room-inner.js';
 import { renderDecor } from './shop-decor.js';
 import { createShop } from './shop-ui.js';
 import { roomSchedule } from './room-travel.js';
@@ -33,6 +34,9 @@ function render() {
   showJourney(backdrop,data.shop?.journey,at);
   const recent = data.seen > 0 && at-data.seen < 75000;
   const task = recent && live[data.live];
+  const inner=innerView({...data.shop,pat:data.pat,chat:data.chat,bond:stats.bond},at,task?{}:current);
+  $('feeling').textContent='♡ '+inner.mood;
+  $('thought').textContent=inner.thought;
   const traveling = current.id==='travel';
   const index = scenes.indexOf(task ? task[0] : current.scene);
   $('atlas').style.transform = 'translate(' + (-index%3*100/3) + '%, ' + (-Math.floor(index/3)*50) + '%)';

@@ -88,6 +88,7 @@ export function roomSky(at) {
 }
 
 // Resolve the same free-time slot on both clients, including while the bot is offline.
+import { innerView } from './room-inner.js';
 export function freeTime(slot, life) {
   if (!life) return slot;
   const practice=studioSlot(slot,life.studio);
@@ -117,6 +118,8 @@ export function freeTime(slot, life) {
   }
   if(id==='desk-tidy') return choose(life.decor?.pencils?activities.bookmarks:activities.tidy,'想给待会儿的小手工腾个地方。');
   if(id==='little-craft'||id==='afternoon-craft'||id==='evening-craft') {
+    if(innerView(life,since).mood==='害羞' && !stats.gift)
+      return choose(activities.paper,'脸颊有点热，低头折一只小纸船吧。');
     if(stats.gift==='彩色铅笔'||stats.inspiration>=78)
       return choose(roll%2?activities.sketch:activities.doodle,'脑袋里冒出了一个画面，想把它留下来。');
     if(stats.longing>=60 && id==='evening-craft')
@@ -125,6 +128,8 @@ export function freeTime(slot, life) {
   }
   if(id==='quiet-music'||id==='evening-music')
     return choose(stats.mood>=80?activities.rhythm:activities.music,stats.mood>=80?'心情好得想打拍子。':'想让耳朵也休息一下。');
+  if(id==='wind-down' && innerView(life,since).mood==='得意')
+    return choose(activities.note,'喜欢刚完成的作品，想给这一页写两句注脚。');
   if(id==='wind-down' && roll%2===0)
     return choose(activities.wish,life.decor?.whale?'想给小鲸鱼也缝一条小毯子。':'明天想找一张漂亮的纸折小船。');
   return slot;

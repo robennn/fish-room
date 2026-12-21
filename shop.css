@@ -241,3 +241,13 @@ body.treasure-view .stats{display:none}
 .studio-book .studio-page{background:linear-gradient(155deg,#fffefb,#fff8ec);border-radius:5px 18px 18px 5px;border-left:4px solid #c9876e}
 .studio-page svg,.keepsake svg.studio-art{display:block;float:none;width:100%;max-width:520px;margin:12px auto;border:0;transform:none;border-radius:8px;box-shadow:0 2px 10px #7c5e4121}
 @media(max-width:400px){.studio-book .studio-levels>div{padding:10px}.studio-levels strong{font-size:13px}}
+
+.inner-bubble{display:flex;gap:12px;align-items:center;margin:12px 0;padding:12px 16px;border:1px solid #dddaf1;border-radius:5px 20px 20px;background:linear-gradient(110deg,#f2efff,#fff9f3);font-size:14px;line-height:1.65;color:#564e72}
+.inner-bubble strong{white-space:nowrap;color:#805c93}
+.inner-book{border-radius:16px;background:#faf8ff;padding:14px 18px;color:#504565;line-height:1.8}
+.inner-book summary{cursor:pointer;font-weight:600;color:#70558d}
+.inner-book>div{max-height:420px;overflow:auto}
+.inner-book section{border-top:1px dashed #dbcee9;margin-top:12px;padding:14px 0}
+.inner-book section p{white-space:normal;line-height:1.9}
+.inner-book details{padding:12px;background:#fff4e5;border-radius:12px}
+.inner-book .button{margin:8px;font-size:12px}
