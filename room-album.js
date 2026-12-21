@@ -1,3 +1,4 @@
+import { workPage } from './room-studio.js';
 import { chapters } from './room-bond.js';
 import { blooms } from './room-values.js';
 import { routes, stories } from './room-travel.js';
@@ -25,6 +26,13 @@ export function roomAlbum(shop){
       if(trip?.finds?.[id+i]) add('find-'+id+i,'奇遇',r.name+' · '+name,question+'\n你选了「'+b+'」\n'+find,id);
       if(trip?.events?.[id+i+'a']) add('story-'+id+i+'a','奇遇',r.name+' · '+a,question+'\n你选了「'+a+'」\n'+result,id);
     });
+  }
+  for(const [id,at] of Object.entries(stars||{})){
+    if(!/^work-[1-9][0-9]*$/.test(id))continue;
+    const i=Number(id.slice(5))-1,record=shop.studio?.works?.[i];
+    if(!record)continue;
+    const work=workPage(record,i);
+    rows.push({id,at,kind:'作品',title:work.title,text:work.text,work,room:true});
   }
   return rows.sort((a,b)=>b.at-a.at);
 }

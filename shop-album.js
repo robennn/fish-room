@@ -1,4 +1,5 @@
 import { dayKey, onThisDay, roomAlbum } from './room-album.js';
+import { workArt } from './shop-studio.js';
 import { landscape } from './shop-travel.js';
 
 export function albumCard(row,now,toggle){
@@ -11,6 +12,10 @@ export function albumCard(row,now,toggle){
   if(row.route) card.append(landscape(row.route));
   add('small',row.kind+(row.at?' · '+dayKey(row.at):'')+(row.at&&onThisDay(row.at,now)?' · 那年今日':''));
   add('strong',row.title);
+  if(row.work){
+    const art=workArt(row.work);
+    if(art){art.classList.add('studio-art');card.append(art);}
+  }
   add('p',row.text);
   const btn=add('button',row.at?'★ 取消收藏':'☆ 收藏');
   btn.type='button';
@@ -23,7 +28,7 @@ export function drawAlbum(grid,shop,now,act,view){
   const top=document.createElement('div');
   top.className='album-filter';
   grid.append(top);
-  for(const label of ['已收藏','全部','信件','花笺','旅行','奇遇']){
+  for(const label of ['已收藏','全部','信件','花笺','旅行','奇遇','作品']){
     const btn=document.createElement('button');
     btn.type='button'; btn.textContent=label;
     btn.setAttribute('aria-pressed',String(label===view.filter));
@@ -32,7 +37,7 @@ export function drawAlbum(grid,shop,now,act,view){
   }
   const hint=document.createElement('small');
   hint.className='album-hint';
-  hint.textContent='小屋收藏两端同步，按收藏时间排列。取消收藏仍保留原件。';
+  hint.textContent='小屋收藏两端同步。作品请从「她的生活」加入。取消收藏仍保留原件。';
   grid.append(hint);
   const list=rows.filter(r=>view.filter==='全部'||(view.filter==='已收藏'?r.at:r.kind===view.filter));
   if(!list.length) hint.textContent=view.filter==='已收藏'?'还没收藏，去「全部」挑一件喜欢的小物吧。':'等下一封信、开花或旅行归来，再来看看吧。';
