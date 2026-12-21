@@ -1,4 +1,5 @@
 import { roomSky } from './room-routine.js';
+import { drawAlbum } from './shop-album.js';
 import { drawBond } from './shop-bond.js';
 import { catPanel } from './shop-cat.js';
 import { catView } from './room-values.js';
@@ -21,6 +22,8 @@ export function createShop(root, submit, picture) {
   const top=el('div','shell-top'), wallet=el('strong',''), claim=el('button','shell-claim');
   const tabs=el('div','shell-tabs'), store=el('button','','礼物商店'), pack=el('button','');
   let now;
+  const albumTab=el('button','album-tab','☆ 回忆宝盒'), album={filter:'全部'};
+  albumTab.onclick=()=>switchTab('album');
   const bondTab=el('button','bond-tab','♡ 我们的故事'), book={};
   bondTab.onclick=()=>switchTab('bond');
   const catTab=el('button','','一起养猫'), draft={};
@@ -54,7 +57,7 @@ export function createShop(root, submit, picture) {
   };
   applyMotion();
   climate.append(weather,motion);
-  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab,travelTab,catTab,bondTab); root.append(top,note,climate,tabs,feedback,preview,grid,help);
+  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab,travelTab,catTab,bondTab,albumTab); root.append(top,note,climate,tabs,feedback,preview,grid,help);
   root.hidden=true;
   travelTab.onclick=()=>switchTab('travel');
   gardenTab.onclick=()=>switchTab('garden');
@@ -116,6 +119,7 @@ export function createShop(root, submit, picture) {
         delete draft.value;
         feedback.textContent=action==='adopt'?item+'，欢迎回家！':'以后就叫你'+item+'啦。';
       }
+      else if(action==='star'||action==='unstar') feedback.textContent=action==='star'?'已放进回忆宝盒。':'已取消收藏，原件仍在。';
       else if(action==='address') feedback.textContent=item==='lamp'?'已恢复默认称呼。':'专属称呼已记住啦。';
       else if(action==='together') feedback.textContent='今天的约会已记下，亲密度 +1。';
       else if(action==='anniversary') feedback.textContent=item?'纪念日已记下。':'纪念日已清除。';
@@ -143,7 +147,7 @@ export function createShop(root, submit, picture) {
     const bag=tab==='bag';
     const trip=state.journey?.trip;
     const cat=tab==='cat' ? catView(state.cat,now) : null;
-    const timeKey=tab==='bond'?Math.floor((now+28800000)/86400000):tab==='cat' ? cat : tab==='travel' ? [Math.floor(now/30000),trip && now>=trip.back,trip && now>=trip.at+(trip.back-trip.at)/3] : tab==='garden'&&state.garden?.pot ? [Math.floor(now/60000),now>=state.garden.pot.ready] : null;
+    const timeKey=(tab==='bond'||tab==='album')?Math.floor((now+28800000)/86400000):tab==='cat' ? cat : tab==='travel' ? [Math.floor(now/30000),trip && now>=trip.back,trip && now>=trip.at+(trip.back-trip.at)/3] : tab==='garden'&&state.garden?.pot ? [Math.floor(now/60000),now>=state.garden.pot.ready] : null;
     const key=JSON.stringify([tab,trial,scene,state,timeKey]);
     if(key===rendered || ((tab==='cat'||tab==='bond') && !busy && grid.querySelector('input:focus'))) return;
     rendered=key;
@@ -160,8 +164,10 @@ export function createShop(root, submit, picture) {
     travelTab.textContent=trip?(now>=trip.back?'打开行囊':trip.event!=null&&!trip.choice&&now>=trip.at+(trip.back-trip.at)/3?'有奇遇':'旅行中'):'外出探索';
     catTab.setAttribute('aria-pressed',String(tab==='cat'));
     bondTab.setAttribute('aria-pressed',String(tab==='bond'));
-    help.hidden=tab==='bond'||tab==='cat'||tab==='decor'||tab==='garden'||tab==='travel';
+    albumTab.setAttribute('aria-pressed',String(tab==='album'));
+    help.hidden=tab==='album'||tab==='bond'||tab==='cat'||tab==='decor'||tab==='garden'||tab==='travel';
     grid.replaceChildren();
+    if(tab==='album') return drawAlbum(grid,state,now,act,album);
     if(tab==='bond') return drawBond(grid,state,now,act,book);
     if(tab==='cat') return catPanel(grid,state.cat,now,act,draft);
     if(tab==='travel') return drawTravel(grid,state.journey||{},now,act);

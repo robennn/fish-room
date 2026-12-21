@@ -1,0 +1,40 @@
+import { dayKey, onThisDay, roomAlbum } from './room-album.js';
+import { landscape } from './shop-travel.js';
+
+export function albumCard(row,now,toggle){
+  const card=document.createElement('article');
+  card.className='keepsake';
+  function add(tag,text){
+    const n=document.createElement(tag);
+    n.textContent=text; card.append(n); return n;
+  }
+  if(row.route) card.append(landscape(row.route));
+  add('small',row.kind+(row.at?' · '+dayKey(row.at):'')+(row.at&&onThisDay(row.at,now)?' · 那年今日':''));
+  add('strong',row.title);
+  add('p',row.text);
+  const btn=add('button',row.at?'★ 取消收藏':'☆ 收藏');
+  btn.type='button';
+  btn.onclick=()=>toggle(row);
+  return card;
+}
+
+export function drawAlbum(grid,shop,now,act,view){
+  const rows=roomAlbum(shop);
+  const top=document.createElement('div');
+  top.className='album-filter';
+  grid.append(top);
+  for(const label of ['已收藏','全部','信件','花笺','旅行','奇遇']){
+    const btn=document.createElement('button');
+    btn.type='button'; btn.textContent=label;
+    btn.setAttribute('aria-pressed',String(label===view.filter));
+    btn.onclick=()=>{view.filter=label;grid.replaceChildren();drawAlbum(grid,shop,now,act,view);};
+    top.append(btn);
+  }
+  const hint=document.createElement('small');
+  hint.className='album-hint';
+  hint.textContent='小屋收藏两端同步，按收藏时间排列。取消收藏仍保留原件。';
+  grid.append(hint);
+  const list=rows.filter(r=>view.filter==='全部'||(view.filter==='已收藏'?r.at:r.kind===view.filter));
+  if(!list.length) hint.textContent=view.filter==='已收藏'?'还没收藏，去「全部」挑一件喜欢的小物吧。':'等下一封信、开花或旅行归来，再来看看吧。';
+  for(const row of list) grid.append(albumCard(row,now,r=>act(r.at?'unstar':'star',r.id)));
+}

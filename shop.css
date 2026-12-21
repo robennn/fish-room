@@ -190,3 +190,33 @@
   :is(.room-decor,.kitten,.journey-layer) *{animation:none!important}
   .room-climate button{display:none}
 }
+
+/* Shared album cards. The private archive is served by the desktop panel only. */
+.shell-tabs:has(.album-tab){grid-template-columns:repeat(6,minmax(0,1fr))}
+.shell-tabs:has(.album-tab) button{grid-column:span 2}
+.shell-tabs:has(.album-tab) :is(.album-tab,.bond-tab){grid-column:span 3;background:#fff3ec;color:#874952}
+.shell-tabs:has(.album-tab) :is(.album-tab,.bond-tab)[aria-pressed=true]{background:#f8dcd4}
+.album-filter,.album-hint,.keepsake{grid-column:1/-1}
+.album-filter{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.album-filter button,.keepsake button{font:inherit;font-size:13px;border:0;background:#e9f1ee;color:#305c61;border-radius:12px;padding:8px 12px;cursor:pointer;min-height:36px}
+.album-filter button[aria-pressed=true],.keepsake button:hover{background:#385f62;color:#fff}
+.album-hint,.keepsake small{color:#61797c;font-size:12px;display:block}
+.keepsake{min-width:0;padding:16px 18px;border:1px solid #e8e0d5;background:linear-gradient(130deg,#fffaf0,#fffefa);border-radius:16px;color:#385665;line-height:1.65;overflow-wrap:anywhere;display:flow-root}
+.keepsake strong{display:block;margin:6px 0;font-size:16px}
+.keepsake p,.keepsake blockquote{font-size:14px;line-height:1.8;white-space:pre-wrap;margin:6px 0 12px}
+.keepsake p{max-height:20em;overflow:auto}
+.keepsake blockquote{border-left:3px solid #ce9282;color:#905747;padding:6px 12px;margin-top:10px}
+.keepsake button{margin:0 8px 4px 0}
+.keepsake svg{float:right;width:min(30%,124px);border:5px solid white;border-radius:8px;box-shadow:0 3px 12px #35465320;margin:2px 0 8px 14px;transform:rotate(2deg)}
+.treasure-box{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.treasure-grid{display:grid;gap:12px;margin-top:12px}
+.treasure-grid .keepsake{border-left:4px solid #b4d3c7}
+.treasure-box .album-filter input,.treasure-box select{background:white;border-radius:10px;border:1px solid #cadbd7;padding:9px 12px;font:inherit;font-size:14px;color:inherit;min-width:0}
+.treasure-box .album-filter input{flex:1}
+.treasure-box .album-filter{margin:8px 0}
+.treasure-chat{display:flex;align-items:flex-start;gap:12px;padding:13px;cursor:pointer;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.8;border-bottom:1px solid #e9ede9}
+.treasure-chat:has(input:checked){background:#e8f3ed}
+.treasure-chat input{accent-color:#34675d;width:18px;height:18px;flex-shrink:0}
+.treasure-player:not(:empty),.treasure-select{position:sticky;top:0;z-index:2;background:#faf8f1;padding:12px;border-radius:12px;font-size:14px}
+.treasure-player audio{display:block;width:100%;margin-top:8px}
+body.treasure-view .stats{display:none}

@@ -36,7 +36,7 @@ const skies={
     <path class="trip-star" d="M55 66l4 10 11 4-11 3-4 11-3-11-10-3 10-4Z" fill="#fff4cb"/>`,
 };
 
-function landscape(id) {
+export function landscape(id) {
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 320 320');
   svg.setAttribute('aria-hidden','true');
