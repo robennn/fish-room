@@ -287,3 +287,17 @@ body.treasure-view .stats{display:none}
 .duet-plate{flex:none;width:62px;height:62px;display:grid;place-items:center;font-size:26px;border-radius:50%;background:radial-gradient(circle,var(--flavor) 48%,#ffd487 50% 60%,#c48452 61%);box-shadow:0 4px 0 #a46644,0 7px 0 4px #eadfd6}
 .duet-plate.shape-1{border-radius:12% 12% 38% 38%;background:linear-gradient(#fff4de 28%,var(--flavor) 28% 68%,#f8dbaf 68%);box-shadow:0 0 0 2px #dae6ef,0 6px 0 #e2e9ed}
 .duet-plate.shape-2{border-radius:50% 50% 24% 24%;background:linear-gradient(#fff0dc,var(--flavor));box-shadow:0 5px 0 #d8a977,0 8px 0 #edcfab}
+
+.shell-tabs:has(.post-tab) :is(.star-tab,.kitchen-tab,.post-tab){grid-column:span 2}
+.shell-tabs .post-tab{background:#d9ebe8;color:#275852}
+.shell-tabs .post-tab[aria-pressed=true]{background:#396e68;color:#fff}
+.post-desk{grid-column:1/-1;min-width:0;background:#fcf5e8;border:1px solid #ead9c2;border-radius:18px;padding:14px;color:#714b3b;line-height:1.6}
+.post-paper{display:block;width:100%;max-width:620px;height:auto;margin:4px auto 16px;box-shadow:0 4px 12px #54362025}
+.keepsake .post-paper{max-width:385px}
+.post-options,.post-actions{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.post-options button{flex:1 0 90px;background:#f1e2d1;color:#603f31}
+.post-options:last-of-type button{flex-basis:220px}
+.post-desk .post-options:nth-of-type(3) button{flex-basis:230px}
+.post-options button[aria-pressed=true]{background:#964d3b;color:white}
+.post-actions button{flex:1;background:#35685f;color:white}
+.post-desk small{display:block;font-size:12px}

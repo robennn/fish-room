@@ -1,3 +1,4 @@
+import { postcard } from './room-post.js';
 import { workPage } from './room-studio.js';
 import { chapters } from './room-bond.js';
 import { blooms } from './room-values.js';
@@ -28,6 +29,11 @@ export function roomAlbum(shop){
     });
   }
   for(const [id,at] of Object.entries(stars||{})){
+    const post=postcard(id);
+    if(post) {
+      rows.push({id,at,kind:'明信片',title:post.title,text:post.text,post,room:true});
+      continue;
+    }
     if(!/^work-[1-9][0-9]*$/.test(id))continue;
     const i=Number(id.slice(5))-1,record=shop.studio?.works?.[i];
     if(!record)continue;

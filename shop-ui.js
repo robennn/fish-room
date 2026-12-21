@@ -1,3 +1,4 @@
+import { drawPost } from './shop-post.js';
 import { drawKitchen } from './shop-kitchen.js';
 import { drawStars } from './shop-stars.js';
 import { roomSky } from './room-routine.js';
@@ -25,6 +26,8 @@ export function createShop(root, submit, picture) {
   const top=el('div','shell-top'), wallet=el('strong',''), claim=el('button','shell-claim');
   const tabs=el('div','shell-tabs'), store=el('button','','礼物商店'), pack=el('button','');
   let now;
+  const postTab=el('button','post-tab','明信片工坊'), design=[0,0,0];
+  postTab.onclick=()=>switchTab('post');
   const kitchenTab=el('button','kitchen-tab','双人厨房'), cooking={};
   kitchenTab.onclick=()=>switchTab('kitchen');
   const starTab=el('button','star-tab','✦ 一起点星'), game={};
@@ -66,7 +69,7 @@ export function createShop(root, submit, picture) {
   };
   applyMotion();
   climate.append(weather,motion);
-  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab,travelTab,catTab,bondTab,albumTab,studioTab,starTab,kitchenTab); root.append(top,note,climate,tabs,feedback,preview,grid,help);
+  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab,travelTab,catTab,bondTab,albumTab,studioTab,starTab,kitchenTab,postTab); root.append(top,note,climate,tabs,feedback,preview,grid,help);
   root.hidden=true;
   travelTab.onclick=()=>switchTab('travel');
   gardenTab.onclick=()=>switchTab('garden');
@@ -180,8 +183,10 @@ export function createShop(root, submit, picture) {
     studioTab.setAttribute('aria-pressed',String(tab==='studio'));
     starTab.setAttribute('aria-pressed',String(tab==='stars'));
     kitchenTab.setAttribute('aria-pressed',String(tab==='kitchen'));
-    help.hidden=tab==='kitchen'||tab==='stars'||tab==='studio'||tab==='album'||tab==='bond'||tab==='cat'||tab==='decor'||tab==='garden'||tab==='travel';
+    postTab.setAttribute('aria-pressed',String(tab==='post'));
+    help.hidden=tab==='post'||tab==='kitchen'||tab==='stars'||tab==='studio'||tab==='album'||tab==='bond'||tab==='cat'||tab==='decor'||tab==='garden'||tab==='travel';
     grid.replaceChildren();
+    if(tab==='post') return drawPost(grid,state,act,design);
     if(tab==='kitchen') return drawKitchen(grid,state,now,act,cooking);
     if(tab==='stars') return drawStars(grid,state,now,act,game);
     if(tab==='studio') return drawStudio(grid,state,now,act,studio);
