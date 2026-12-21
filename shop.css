@@ -301,3 +301,17 @@ body.treasure-view .stats{display:none}
 .post-options button[aria-pressed=true]{background:#964d3b;color:white}
 .post-actions button{flex:1;background:#35685f;color:white}
 .post-desk small{display:block;font-size:12px}
+
+.shell-tabs:has(.mail-tab) .mail-tab{grid-column:1/-1;background:#f4e3d3;color:#84422d}
+.shell-tabs .mail-tab[aria-pressed=true]{background:#904932;color:white}
+.time-mail>strong{font-size:18px}
+.time-mail select{display:block;width:100%;margin:12px 0;padding:10px;border-radius:8px;border:1px solid #d5b398;background:#fffdf5;color:#583827}
+.time-mail>button{margin:0 8px 10px 0}
+.time-mail>button:first-of-type{background:#36665c;color:white}
+.time-mail details{background:#fffdf6;padding:14px;border-radius:12px;margin:12px 0}
+.time-mail summary{cursor:pointer;color:#8b4331}
+.time-mail details p{line-height:2;font-family:serif;font-size:17px;color:#614739}
+.post-export{width:min(92vw,740px);box-sizing:border-box;border:0;padding:16px;border-radius:16px;color:#574637;background:#fff9eb}
+.post-export::backdrop{background:#18253699}
+.post-export img{display:block;width:100%;object-fit:contain;max-height:64vh}
+.post-export a,.post-export button{display:inline-block;border-radius:8px;border:0;padding:10px;background:#35685f;color:white;margin:4px;font-size:14px;cursor:pointer}

@@ -1,4 +1,4 @@
-import { scenes, stamps, lines, postcard, postLocks } from './room-post.js';
+import { scenes, stamps, lines, postcard, postLocks, mailView } from './room-post.js';
 
 export function picture(post,width=1440) {
   const {scene,stamp}=post;
@@ -97,8 +97,24 @@ function button(text,onclick){
 }
 export function downloadButton(post){
   return button('下载 PNG',()=>{
-    const a=document.createElement('a');
-    a.download=post.title+'.png';a.href=picture(post).toDataURL('image/png');a.click();
+    const dialog=document.createElement('dialog');
+    dialog.className='post-export';
+    const image=document.createElement('img'), save=document.createElement('a');
+    image.alt=post.title;
+    save.download=post.id+'.png';
+    save.textContent='保存 PNG · 1440 × 960';
+    const hint=document.createElement('p');
+    hint.textContent='正在准备原图…';
+    dialog.append(image,hint,save,button('关闭',()=>dialog.close()));
+    document.body.append(dialog);
+    dialog.onclose=()=>{if(image.src) URL.revokeObjectURL(image.src);dialog.remove();};
+    dialog.showModal();
+    picture(post).toBlob(blob=>{
+      if(!dialog.open)return;
+      if(!blob){hint.textContent='生成失败，请重试。';return;}
+      save.href=image.src=URL.createObjectURL(blob);
+      hint.textContent='若下载没有反应，可长按或右键上方图片另存。';
+    },'image/png');
   });
 }
 export function drawPost(grid,shop,act,design){
@@ -134,4 +150,57 @@ export function drawPost(grid,shop,act,design){
     panel.append(footer,info);
   }
   draw();
+}
+
+const date=at=>new Date(at+28800000).toISOString().slice(0,16).replace('T',' ');
+export function drawMail(grid,shop,now,act,draft,go){
+  const {pending,opened,available}=mailView(shop,now);
+  const desk=document.createElement('div');
+  desk.className='post-desk time-mail';
+  grid.append(desk);
+  function put(tag,text,parent=desk){
+    const n=document.createElement(tag);n.textContent=text;parent.append(n);return n;
+  }
+  function redraw(){grid.replaceChildren();drawMail(grid,shop,now,act,draft,go);}
+  put('strong','时光信箱　·　已拆 '+opened.length+' 封');
+  if(pending){
+    put('p',pending.ready?'信到了，拆开看看吧。':'封存中 · '+date(pending.due)+' 可拆（北京时间）');
+    desk.append(picture(pending.post,720));
+    if(pending.ready)desk.append(button('拆开回信',()=>act('unseal',pending.post.id)));
+    else desk.append(button('取回明信片',()=>{
+      if(confirm('取回后将取消这次等待，再次封存会重新计时。'))act('withdraw',pending.post.id);
+    }));
+  } else if(available.length){
+    const post=available.find(p=>p.id===draft.id)||available[0];
+    const select=document.createElement('select');
+    select.setAttribute('aria-label','选择收藏的明信片');
+    for(const p of available) put('option',p.title+' · '+p.text,select).value=p.id;
+    select.value=post.id;
+    select.onchange=()=>{draft.id=select.value;redraw();};
+    desk.append(select,picture(post,720));
+    put('p','想把这张卡留给什么时候的自己？');
+    const row=put('div','');row.className='post-options';
+    for(const [hours,label] of [[1,'1 小时后'],[24,'1 天后'],[168,'7 天后']]){
+      const b=button(label,()=>{draft.hours=hours;redraw();});
+      b.setAttribute('aria-pressed',String(hours===draft.hours));row.append(b);
+    }
+    desk.append(button('封存这张卡',()=>act('seal',post.id+':'+draft.hours)));
+  } else put('p','先收藏一张还没写过回信的明信片吧。');
+  desk.append(button('去明信片工坊',()=>go('post')));
+  put('small','同一时间可封存一张。每款卡只能拆一次。取消收藏不影响信箱。只在小屋里收信，不发 QQ。');
+  for(const [i,letter] of opened.entries()){
+    const entry=put('details','');
+    entry.open=draft.open===undefined?i===0:draft.open===letter.post.id;
+    put('summary',letter.post.title+' · '+date(letter.opened),entry);
+    const paint=()=>{
+      if(entry.open && !entry.querySelector('canvas')){
+        entry.append(picture(letter.post,720));
+        put('p',letter.text,entry);
+        put('small','封存于 '+date(letter.at)+'　·　大鱼仆',entry);
+        entry.append(downloadButton(letter.post));
+      }
+    };
+    entry.ontoggle=()=>{draft.open=entry.open?letter.post.id:null;paint();};
+    paint();desk.append(entry);
+  }
 }
