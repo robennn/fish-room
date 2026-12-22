@@ -1,3 +1,5 @@
+import { parcel } from './room-surprise.js';
+import { drawSurprise } from './shop-surprise.js';
 import { hall } from './room-awards.js';
 import { drawAwards } from './shop-awards.js';
 import { radioPanel } from './shop-radio.js';
@@ -34,6 +36,9 @@ export function createShop(root, submit, picture) {
   const tabs=el('div','shell-tabs'), store=el('button','','礼物商店'), pack=el('button','');
   let now;
   const radio=radioPanel();
+  let notes={};
+  const surpriseTab=el('button','surprise-tab','她的惊喜'), surpriseView={};
+  surpriseTab.onclick=()=>switchTab('surprises');
   const awardTab=el('button','award-tab','小屋成就馆'), awards={filter:'全部'};
   awardTab.onclick=()=>switchTab('awards');
   const musicTab=el('button','music-tab','♫ 双人八音盒'), music={lead:[],style:0,variant:0};
@@ -87,7 +92,7 @@ export function createShop(root, submit, picture) {
   climate.append(weather,motion);
   const lights=el('div','pair-lights','✧ ︶ ☆ ︶ ✧ ︶ ☾ ︶ ✧ ︶ ☆ ︶ ✧');
   lights.setAttribute('aria-label','陪伴三十小时 · 窗边星灯');
-  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab,travelTab,catTab,bondTab,albumTab,studioTab,starTab,kitchenTab,postTab,mailTab,companyTab,musicTab,awardTab); root.append(top,note,climate,radio.root,lights,tabs,feedback,preview,grid,help);
+  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab,travelTab,catTab,bondTab,albumTab,studioTab,starTab,kitchenTab,postTab,mailTab,companyTab,musicTab,awardTab,surpriseTab); root.append(top,note,climate,radio.root,lights,tabs,feedback,preview,grid,help);
   root.hidden=true;
   travelTab.onclick=()=>switchTab('travel');
   gardenTab.onclick=()=>switchTab('garden');
@@ -149,6 +154,8 @@ export function createShop(root, submit, picture) {
         delete draft.value;
         feedback.textContent=action==='adopt'?item+'，欢迎回家！':'以后就叫你'+item+'啦。';
       }
+      else if(action==='unwrap') feedback.textContent='已经拆开啦，随时可以回来翻看。';
+      else if(action==='surprise_pause'||action==='surprise_resume') feedback.textContent=action==='surprise_pause'?'已暂停新惊喜。':'她又可以准备惊喜啦。';
       else if(action==='cook') feedback.textContent='点心做好啦，食谱已更新。';
       else if(action==='starlight') feedback.textContent='星图已收录，贝壳 +2，亲密度 +1。';
       else if(action==='allowance') feedback.textContent='已把 '+item+' 枚贝壳放进她的小钱包。';
@@ -192,9 +199,11 @@ export function createShop(root, submit, picture) {
     const run=activeCompany(state,now);
     const badges=hall(state);
     radio.sync(state,now,roomSky(now),run,badges.tracks);
+    const packageInfo=parcel(state,now);
+    surpriseTab.textContent=packageInfo?.ready?'🎁 有礼物可拆':packageInfo?'她的惊喜 · 有线索':'她的惊喜';
     awardTab.textContent='✦ 小屋成就馆　'+badges.total+' / 36';
     companyTab.textContent=run?'陪伴中 · '+Math.ceil((run.due-now)/60000)+' 分钟':'陪伴模式';
-    const key=JSON.stringify([tab,trial,scene,state,timeKey,ready,!!run,tab==='company'&&Math.floor((now+28800000)/86400000)]);
+    const key=JSON.stringify([tab,trial,scene,state,packageInfo?.clue,notes,timeKey,ready,!!run,tab==='company'&&Math.floor((now+28800000)/86400000)]);
     if(key===rendered || ((tab==='cat'||tab==='bond') && !busy && grid.querySelector('input:focus'))) return;
     rendered=key;
     wallet.textContent='🐚  '+state.shells+' 枚贝壳';
@@ -219,8 +228,10 @@ export function createShop(root, submit, picture) {
     companyTab.setAttribute('aria-pressed',String(tab==='company'));
     musicTab.setAttribute('aria-pressed',String(tab==='music'));
     awardTab.setAttribute('aria-pressed',String(tab==='awards'));
-    help.hidden=tab==='awards'||tab==='music'||tab==='company'||tab==='mail'||tab==='post'||tab==='kitchen'||tab==='stars'||tab==='studio'||tab==='album'||tab==='bond'||tab==='cat'||tab==='decor'||tab==='garden'||tab==='travel';
+    surpriseTab.setAttribute('aria-pressed',String(tab==='surprises'));
+    help.hidden=tab==='surprises'||tab==='awards'||tab==='music'||tab==='company'||tab==='mail'||tab==='post'||tab==='kitchen'||tab==='stars'||tab==='studio'||tab==='album'||tab==='bond'||tab==='cat'||tab==='decor'||tab==='garden'||tab==='travel';
     grid.replaceChildren();
+    if(tab==='surprises')return drawSurprise(grid,state,now,act,surpriseView,notes);
     if(tab==='awards') return drawAwards(grid,badges,awards,value=>{
       switchTab(value);tabs.scrollIntoView({block:'start'});
     },radio);
@@ -251,5 +262,5 @@ export function createShop(root, submit, picture) {
       grid.append(cell);
     }
   }
-  return (stateValue,currentScene,at=Date.now())=>{ now=at; scene=currentScene; state=stateValue; root.hidden=!state; draw(); };
+  return (stateValue,currentScene,at=Date.now(),localNotes={})=>{ notes=localNotes; now=at; scene=currentScene; state=stateValue; root.hidden=!state; draw(); };
 }

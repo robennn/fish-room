@@ -45,10 +45,10 @@ function download(song){
   document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
-export function transport(song){
+export function transport(song,labels=['你','她']){
   const root=el('div','duet-player');
   const beats=[];
-  for(const [name,notes] of [['你',song.lead],['她',song.answer]]){
+  for(const [name,notes] of [[labels[0],song.lead],[labels[1],song.answer]]){
     const line=el('div','duet-notes');
     line.append(el('strong','',name));
     for(const n of notes){
