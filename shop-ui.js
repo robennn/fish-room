@@ -1,3 +1,5 @@
+import { hall } from './room-awards.js';
+import { drawAwards } from './shop-awards.js';
 import { radioPanel } from './shop-radio.js';
 import { drawMusic } from './shop-music.js';
 import { drawCompany } from './shop-company.js';
@@ -32,6 +34,8 @@ export function createShop(root, submit, picture) {
   const tabs=el('div','shell-tabs'), store=el('button','','礼物商店'), pack=el('button','');
   let now;
   const radio=radioPanel();
+  const awardTab=el('button','award-tab','小屋成就馆'), awards={filter:'全部'};
+  awardTab.onclick=()=>switchTab('awards');
   const musicTab=el('button','music-tab','♫ 双人八音盒'), music={lead:[],style:0,variant:0};
   musicTab.onclick=()=>switchTab('music');
   const companyTab=el('button','company-tab','陪伴模式'), company={mode:'work',minutes:30,offset:0};
@@ -83,7 +87,7 @@ export function createShop(root, submit, picture) {
   climate.append(weather,motion);
   const lights=el('div','pair-lights','✧ ︶ ☆ ︶ ✧ ︶ ☾ ︶ ✧ ︶ ☆ ︶ ✧');
   lights.setAttribute('aria-label','陪伴三十小时 · 窗边星灯');
-  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab,travelTab,catTab,bondTab,albumTab,studioTab,starTab,kitchenTab,postTab,mailTab,companyTab,musicTab); root.append(top,note,climate,radio.root,lights,tabs,feedback,preview,grid,help);
+  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab,travelTab,catTab,bondTab,albumTab,studioTab,starTab,kitchenTab,postTab,mailTab,companyTab,musicTab,awardTab); root.append(top,note,climate,radio.root,lights,tabs,feedback,preview,grid,help);
   root.hidden=true;
   travelTab.onclick=()=>switchTab('travel');
   gardenTab.onclick=()=>switchTab('garden');
@@ -186,7 +190,9 @@ export function createShop(root, submit, picture) {
     mailTab.textContent=ready?'✉ 有信可拆':'时光信箱';
     lights.hidden=!(state.relationship?.company?.total>=108000000);
     const run=activeCompany(state,now);
-    radio.sync(state,now,roomSky(now),run);
+    const badges=hall(state);
+    radio.sync(state,now,roomSky(now),run,badges.tracks);
+    awardTab.textContent='✦ 小屋成就馆　'+badges.total+' / 36';
     companyTab.textContent=run?'陪伴中 · '+Math.ceil((run.due-now)/60000)+' 分钟':'陪伴模式';
     const key=JSON.stringify([tab,trial,scene,state,timeKey,ready,!!run,tab==='company'&&Math.floor((now+28800000)/86400000)]);
     if(key===rendered || ((tab==='cat'||tab==='bond') && !busy && grid.querySelector('input:focus'))) return;
@@ -212,8 +218,12 @@ export function createShop(root, submit, picture) {
     mailTab.setAttribute('aria-pressed',String(tab==='mail'));
     companyTab.setAttribute('aria-pressed',String(tab==='company'));
     musicTab.setAttribute('aria-pressed',String(tab==='music'));
-    help.hidden=tab==='music'||tab==='company'||tab==='mail'||tab==='post'||tab==='kitchen'||tab==='stars'||tab==='studio'||tab==='album'||tab==='bond'||tab==='cat'||tab==='decor'||tab==='garden'||tab==='travel';
+    awardTab.setAttribute('aria-pressed',String(tab==='awards'));
+    help.hidden=tab==='awards'||tab==='music'||tab==='company'||tab==='mail'||tab==='post'||tab==='kitchen'||tab==='stars'||tab==='studio'||tab==='album'||tab==='bond'||tab==='cat'||tab==='decor'||tab==='garden'||tab==='travel';
     grid.replaceChildren();
+    if(tab==='awards') return drawAwards(grid,badges,awards,value=>{
+      switchTab(value);tabs.scrollIntoView({block:'start'});
+    },radio);
     if(tab==='music') return drawMusic(grid,state,act,music);
     if(tab==='company') return drawCompany(grid,state,now,act,company);
     if(tab==='mail') return drawMail(grid,state,now,act,envelope,switchTab);

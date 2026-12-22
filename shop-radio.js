@@ -25,10 +25,12 @@ function button(label){
 export function radioPanel(){
   const root=node('details','fish-radio'), summary=node('summary','','♫ 小屋电台');
   const title=node('strong','station-title','今晚想听点什么？'), info=node('small','');
-  const station=select('频道',{sun:'晴天散步',sleep:'晚安小调',rain:'雨窗慢调',saved:'我的合奏',ambient:'只听环境声'});
+  const station=select('频道',{sun:'晴天散步',sleep:'晚安小调',rain:'雨窗慢调',saved:'我的合奏',awards:'纪念曲集',ambient:'只听环境声'});
   const bed=select('环境声',{none:'无环境声',rain:'窗边雨声',sea:'贝壳湾海浪',fire:'壁炉轻响'});
   const sleep=select('定时停播',{off:'不定时',15:'15 分钟',30:'30 分钟',60:'60 分钟',session:'陪伴结束时'});
   sleep.value='off';
+  const bonus=station.querySelector('[value="awards"]');
+  let awards=[];
   const follow=sleep.querySelector('[value="session"]');
   const play=button('▶ 播放'),skip=button('下一首'),loop=button('顺序循环'),recommend=button('按此刻推荐');
   const volume=slider('旋律音量',45),noise=slider('环境音量',32);
@@ -133,7 +135,7 @@ export function radioPanel(){
     } catch {stop('这台设备暂时无法播放，请检查浏览器声音权限。');}
   }
   function refresh(){
-    const next=playlist(station.value,stars);
+    const next=station.value==='awards'?awards:playlist(station.value,stars);
     const key=station.value+':'+next.map(t=>t.id).join(',');
     if(key===signature)return;
     signature=key;status='';
@@ -163,11 +165,21 @@ export function radioPanel(){
   recommend.onclick=suggest;station.onchange=refresh;bed.onchange=setBed;
   volume.oninput=noise.oninput=()=>mix();
   sleep.onchange=()=>{if(ctx)arm();};
-  return {root,sync(shop,at,weather,run){
+  return {root,playAward(id){
+    const picked=awards.findIndex(t=>t.id===id);
+    if(picked<0)return;
+    root.open=true;station.value='awards';refresh();index=picked;
+    if(ctx)cue();else start();
+    root.scrollIntoView({block:'nearest'});
+  },sync(shop,at,weather,run,unlocked=[]){
+    awards=unlocked;
+    bonus.disabled=!awards.length;
+    bonus.textContent=awards.length?'纪念曲集 · '+awards.length:'纪念曲集 · 需 3 枚章';
+    if(!awards.length && station.value==='awards'){stop();station.value='sun';refresh();}
     offset=at-Date.now();session=run;sky=weather;stars=shop.relationship?.stars;
     if(!initialized){initialized=true;suggest();if(session)sleep.value='session';}
     if(!session&&sleep.value==='session')sleep.value='off';
-    if(station.value==='saved')refresh();
+    if(station.value==='saved'||station.value==='awards')refresh();
     check();update();
   }};
 }
