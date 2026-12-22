@@ -14,6 +14,7 @@ export function stopMusic(){
   old.source.stop();old.end();
 }
 async function listen(song,root,end,paint,single=false){
+  document.dispatchEvent(new Event('fish-instrument'));
   stopMusic();
   try {
     context??=new (window.AudioContext||window.webkitAudioContext)();
