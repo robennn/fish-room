@@ -466,3 +466,21 @@ body.treasure-view .stats{display:none}
 .festival-stamp{display:inline-block;border:2px dotted var(--ink);color:var(--ink);border-radius:9px;padding:3px 12px;background:#fffaf1;font-weight:600}
 .festival-archive summary{cursor:pointer}
 .festival-archive article{margin-top:10px}
+
+.shell-tabs:has(.cafe-tab) :is(.festival-tab,.cafe-tab){grid-column:span 3;white-space:normal;line-height:1.4}
+.shell-tabs .cafe-tab{background:#eee0cc;color:#68402d}
+.shell-tabs .cafe-tab[aria-pressed=true]{background:#5e3d30;color:#fff9e5}
+.cafe{grid-column:1/-1;display:grid;gap:12px;padding:12px;background:#fff8ea;border-radius:18px;color:#543d35;line-height:1.7}
+.cafe-sign{position:relative;background:#23594e;color:#fff3d6;display:grid;border-radius:12px;padding:30px 16px 15px;overflow:hidden}
+.cafe-sign:before{content:'';position:absolute;inset:0 0 auto;height:15px;background:repeating-linear-gradient(90deg,#e79475 0 22px,#ffe8bf 22px 44px)}
+.cafe-sign strong{font:600 21px/1.6 Georgia,serif;letter-spacing:2px}
+.cafe-sign:after{content:'☕';position:absolute;right:7%;top:18%;font-size:42px;transform:rotate(-12deg)}
+.cafe-stats,.cafe-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;text-align:center}
+.cafe-stats strong{display:block;color:#205c4c;font-size:17px}
+.cafe p{margin:0}
+.cafe-note{border-left:3px solid #cb8962;padding:4px 12px}
+.cafe-order,.cafe-book{display:grid;gap:9px;padding:12px;background:#fffcf6;border-radius:12px;border:1px solid #eadcc8}
+.shell-shop .cafe button{background:#f3e2d1;color:#614333;line-height:1.5;padding:8px 3px}
+.shell-shop .cafe button[aria-pressed=true],.shell-shop .cafe .cafe-primary{background:#23594e;color:white}
+.cafe-book div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;font-size:12px;border-top:1px dashed #dcc8ad;padding-top:6px}
+.cafe-book b{color:#206152}

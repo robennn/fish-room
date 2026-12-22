@@ -1,3 +1,5 @@
+import { drawCafe } from './shop-cafe.js';
+import { shift } from './room-cafe.js';
 import { festival,stories } from './room-festival.js';
 import { drawFestival,bunting } from './shop-festival.js';
 import { outfit } from './room-wardrobe.js';
@@ -27,7 +29,7 @@ import { items, decorCatalog, placedDecor } from './room-values.js';
 
 const labels = {energy:'精力',fullness:'饱腹',hygiene:'清洁',inspiration:'灵感',mood:'心情'};
 const catalog = {tea:['🧋',6],cake:['🍰',8],soap:['🫧',8],pencils:['🖍️',12],flowers:['💐',12],whale:['🐳',24]};
-const errors = { out_of_season:'这期故事已经结束，已更新日历。',recorded:'已经选过啦，纪念卡收好了。',running:'已经在陪伴中，请先结束这次陪伴。', finished:'这次陪伴已结束，请查看日历。', sealed:'已经有一封信在等你了。',written:'这张卡已经写过回信啦。',too_soon:'还没到拆信时间哦。', tasted:'这道点心已收录啦。', old_menu:'菜单已换新，请刷新再试。', lit:'今天的星图已经收录，奖励只领一次哦。', wrong_sky:'星图已变化，请刷新再试。', paid:'今天已经给过零花钱了。', bad_date:'请选择 1900 年起至今天的有效日期。', bond_locked:'亲密度还没达到这一章。', together_done:'今天已经约会过啦，明天再来吧。', bad_name:'请用 1～8 个汉字、字母或数字取名。', no_cat:'请先给小猫取名。', cat_rest:'让小猫歇一会儿吧。', early:'还没到奇遇地点。', home:'已经到家啦，可以打开行囊了。', pending:'先陪她走完这一趟，回来打开行囊吧。', limit:'今天的两趟旅行都出发了，明天再来吧。', away:'还在路上，等她回来再打开吧。', occupied:'已有一盆花在生长。', watered:'这盆花已经帮忙浇过了。', bloomed:'花已经开啦。', growing:'还没到开花的时候。', owned:'这件家具已经有了。', locked:'还没解锁这件摆设。', busy:'小屋正在同步，稍后再试。', stale:'背包刚有变化，已更新，请重新选择。', claimed:'今天已经领过了。', poor:'贝壳不够啦。', empty:'背包里没有这件礼物。', full:'这件礼物已经有 99 件啦。' };
+const errors = { cafe_short:'店金不足，等下场结算后再升级吧。',cafe_max:'已升到最高级啦。',out_of_season:'这期故事已经结束，已更新日历。',recorded:'已经选过啦，纪念卡收好了。',running:'已经在陪伴中，请先结束这次陪伴。', finished:'这次陪伴已结束，请查看日历。', sealed:'已经有一封信在等你了。',written:'这张卡已经写过回信啦。',too_soon:'还没到拆信时间哦。', tasted:'这道点心已收录啦。', old_menu:'菜单已换新，请刷新再试。', lit:'今天的星图已经收录，奖励只领一次哦。', wrong_sky:'星图已变化，请刷新再试。', paid:'今天已经给过零花钱了。', bad_date:'请选择 1900 年起至今天的有效日期。', bond_locked:'亲密度还没达到这一章。', together_done:'今天已经约会过啦，明天再来吧。', bad_name:'请用 1～8 个汉字、字母或数字取名。', no_cat:'请先给小猫取名。', cat_rest:'让小猫歇一会儿吧。', early:'还没到奇遇地点。', home:'已经到家啦，可以打开行囊了。', pending:'先陪她走完这一趟，回来打开行囊吧。', limit:'今天的两趟旅行都出发了，明天再来吧。', away:'还在路上，等她回来再打开吧。', occupied:'已有一盆花在生长。', watered:'这盆花已经帮忙浇过了。', bloomed:'花已经开啦。', growing:'还没到开花的时候。', owned:'这件家具已经有了。', locked:'还没解锁这件摆设。', busy:'小屋正在同步，稍后再试。', stale:'背包刚有变化，已更新，请重新选择。', claimed:'今天已经领过了。', poor:'贝壳不够啦。', empty:'背包里没有这件礼物。', full:'这件礼物已经有 99 件啦。' };
 function el(tag, cls, text='') {
   const node=document.createElement(tag);
   node.className=cls; node.textContent=text;
@@ -41,6 +43,8 @@ export function createShop(root, submit, picture) {
   let now;
   const radio=radioPanel();
   let notes={};
+  const cafeTab=el('button','cafe-tab'),cafeDraft={};
+  cafeTab.onclick=()=>switchTab('cafe');
   const festivalTab=el('button','festival-tab'),decorateSeason=bunting(picture),storyDraft={};
   festivalTab.onclick=()=>switchTab('festival');
   const wardrobeTab=el('button','wardrobe-tab','她的衣橱'),wear=el('button','today-look'),fitting={};
@@ -102,7 +106,7 @@ export function createShop(root, submit, picture) {
   climate.append(weather,motion);
   const lights=el('div','pair-lights','✧ ︶ ☆ ︶ ✧ ︶ ☾ ︶ ✧ ︶ ☆ ︶ ✧');
   lights.setAttribute('aria-label','陪伴三十小时 · 窗边星灯');
-  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab,travelTab,catTab,bondTab,albumTab,studioTab,starTab,kitchenTab,postTab,mailTab,companyTab,musicTab,awardTab,surpriseTab,wardrobeTab,festivalTab); root.append(top,note,wear,climate,radio.root,lights,tabs,feedback,preview,grid,help);
+  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab,travelTab,catTab,bondTab,albumTab,studioTab,starTab,kitchenTab,postTab,mailTab,companyTab,musicTab,awardTab,surpriseTab,wardrobeTab,festivalTab,cafeTab); root.append(top,note,wear,climate,radio.root,lights,tabs,feedback,preview,grid,help);
   root.hidden=true;
   travelTab.onclick=()=>switchTab('travel');
   gardenTab.onclick=()=>switchTab('garden');
@@ -164,6 +168,10 @@ export function createShop(root, submit, picture) {
         delete draft.value;
         feedback.textContent=action==='adopt'?item+'，欢迎回家！':'以后就叫你'+item+'啦。';
       }
+      else if(action==='cafe'){
+        feedback.textContent=({rest:'门牌已经翻到休息中。',resume:'重新开门啦！',upgrade:'升级完成，下一场开始生效。'})[item]||
+          (item.startsWith('open')?'开张啦，第一笔收入已记账。':'菜单和定价已经更新。');
+      }
       else if(action==='festival') feedback.textContent='纪念卡收好啦，随时都能回来读。';
       else if(action==='festoon') feedback.textContent=item==='off'?'已收起挂饰。':'小屋挂饰已更新。';
       else if(action==='dress') {delete fitting.mode; feedback.textContent='换好啦，今天就穿这套！';}
@@ -200,6 +208,8 @@ export function createShop(root, submit, picture) {
   function bond(id) { return catalog[id][1]===24 ? 3 : catalog[id][1]===12 ? 2 : 1; }
   function draw() {
     if(!state) return;
+    const cafe=state.relationship?.cafe;
+    cafeTab.textContent='☕ 潮汐咖啡馆 · '+(!cafe?'一起开店':cafe.paused?'休店中':cafe.cash+' 店金');
     const calendar=festival(state,now);
     decorateSeason(calendar.theme);
     const feature=stories[calendar.current[0].key];
@@ -223,7 +233,7 @@ export function createShop(root, submit, picture) {
     const look=outfit(state,now),nextKey=look.code+'|'+atlas;
     if(nextKey!==lookKey){todayLook(wear,look,atlas);lookKey=nextKey;}
     if(fitting.mode===look.mode)delete fitting.mode;
-    const key=JSON.stringify([tab,nextKey,calendar.date,look.season,trial,scene,state,packageInfo?.clue,notes,timeKey,ready,!!run,tab==='company'&&Math.floor((now+28800000)/86400000)]);
+    const key=JSON.stringify([tab,tab==='cafe'&&shift(now).at,nextKey,calendar.date,look.season,trial,scene,state,packageInfo?.clue,notes,timeKey,ready,!!run,tab==='company'&&Math.floor((now+28800000)/86400000)]);
     if(key===rendered || ((tab==='cat'||tab==='bond') && !busy && grid.querySelector('input:focus'))) return;
     rendered=key;
     wallet.textContent='🐚  '+state.shells+' 枚贝壳';
@@ -251,8 +261,10 @@ export function createShop(root, submit, picture) {
     surpriseTab.setAttribute('aria-pressed',String(tab==='surprises'));
     wardrobeTab.setAttribute('aria-pressed',String(tab==='wardrobe'));
     festivalTab.setAttribute('aria-pressed',String(tab==='festival'));
-    help.hidden=tab==='festival'||tab==='wardrobe'||tab==='surprises'||tab==='awards'||tab==='music'||tab==='company'||tab==='mail'||tab==='post'||tab==='kitchen'||tab==='stars'||tab==='studio'||tab==='album'||tab==='bond'||tab==='cat'||tab==='decor'||tab==='garden'||tab==='travel';
+    cafeTab.setAttribute('aria-pressed',String(tab==='cafe'));
+    help.hidden=tab==='cafe'||tab==='festival'||tab==='wardrobe'||tab==='surprises'||tab==='awards'||tab==='music'||tab==='company'||tab==='mail'||tab==='post'||tab==='kitchen'||tab==='stars'||tab==='studio'||tab==='album'||tab==='bond'||tab==='cat'||tab==='decor'||tab==='garden'||tab==='travel';
     grid.replaceChildren();
+    if(tab==='cafe')return drawCafe(grid,state,now,act,cafeDraft);
     if(tab==='festival')return drawFestival(grid,calendar,act,storyDraft);
     if(tab==='wardrobe')return drawWardrobe(grid,state,now,act,fitting,atlas);
     if(tab==='surprises')return drawSurprise(grid,state,now,act,surpriseView,notes);
