@@ -1,3 +1,4 @@
+import { score } from './room-music.js';
 import { postcard } from './room-post.js';
 import { workPage } from './room-studio.js';
 import { chapters } from './room-bond.js';
@@ -29,6 +30,11 @@ export function roomAlbum(shop){
     });
   }
   for(const [id,at] of Object.entries(stars||{})){
+    const song=score(id);
+    if(song){
+      rows.push({id,at,kind:'八音盒',title:song.title,text:song.text,song,room:true});
+      continue;
+    }
     const post=postcard(id);
     if(post) {
       rows.push({id,at,kind:'明信片',title:post.title,text:post.text,post,room:true});

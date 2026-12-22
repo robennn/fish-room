@@ -1,3 +1,4 @@
+import { drawMusic } from './shop-music.js';
 import { drawCompany } from './shop-company.js';
 import { activeCompany } from './room-company.js';
 import { mailView } from './room-post.js';
@@ -29,6 +30,8 @@ export function createShop(root, submit, picture) {
   const top=el('div','shell-top'), wallet=el('strong',''), claim=el('button','shell-claim');
   const tabs=el('div','shell-tabs'), store=el('button','','礼物商店'), pack=el('button','');
   let now;
+  const musicTab=el('button','music-tab','♫ 双人八音盒'), music={lead:[],style:0,variant:0};
+  musicTab.onclick=()=>switchTab('music');
   const companyTab=el('button','company-tab','陪伴模式'), company={mode:'work',minutes:30,offset:0};
   companyTab.onclick=()=>switchTab('company');
   const mailTab=el('button','mail-tab','时光信箱'), envelope={hours:1};
@@ -78,7 +81,7 @@ export function createShop(root, submit, picture) {
   climate.append(weather,motion);
   const lights=el('div','pair-lights','✧ ︶ ☆ ︶ ✧ ︶ ☾ ︶ ✧ ︶ ☆ ︶ ✧');
   lights.setAttribute('aria-label','陪伴三十小时 · 窗边星灯');
-  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab,travelTab,catTab,bondTab,albumTab,studioTab,starTab,kitchenTab,postTab,mailTab,companyTab); root.append(top,note,climate,lights,tabs,feedback,preview,grid,help);
+  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab,travelTab,catTab,bondTab,albumTab,studioTab,starTab,kitchenTab,postTab,mailTab,companyTab,musicTab); root.append(top,note,climate,lights,tabs,feedback,preview,grid,help);
   root.hidden=true;
   travelTab.onclick=()=>switchTab('travel');
   gardenTab.onclick=()=>switchTab('garden');
@@ -205,8 +208,10 @@ export function createShop(root, submit, picture) {
     postTab.setAttribute('aria-pressed',String(tab==='post'));
     mailTab.setAttribute('aria-pressed',String(tab==='mail'));
     companyTab.setAttribute('aria-pressed',String(tab==='company'));
-    help.hidden=tab==='company'||tab==='mail'||tab==='post'||tab==='kitchen'||tab==='stars'||tab==='studio'||tab==='album'||tab==='bond'||tab==='cat'||tab==='decor'||tab==='garden'||tab==='travel';
+    musicTab.setAttribute('aria-pressed',String(tab==='music'));
+    help.hidden=tab==='music'||tab==='company'||tab==='mail'||tab==='post'||tab==='kitchen'||tab==='stars'||tab==='studio'||tab==='album'||tab==='bond'||tab==='cat'||tab==='decor'||tab==='garden'||tab==='travel';
     grid.replaceChildren();
+    if(tab==='music') return drawMusic(grid,state,act,music);
     if(tab==='company') return drawCompany(grid,state,now,act,company);
     if(tab==='mail') return drawMail(grid,state,now,act,envelope,switchTab);
     if(tab==='post') return drawPost(grid,state,act,design);

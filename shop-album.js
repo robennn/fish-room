@@ -1,3 +1,4 @@
+import { transport } from './shop-music.js';
 import { picture, downloadButton } from './shop-post.js';
 import { dayKey, onThisDay, roomAlbum } from './room-album.js';
 import { workArt } from './shop-studio.js';
@@ -18,10 +19,14 @@ export function albumCard(row,now,toggle){
     const art=workArt(row.work);
     if(art){art.classList.add('studio-art');card.append(art);}
   }
-  add('p',row.text);
+  if(row.song)card.append(transport(row.song));
+  else add('p',row.text);
   const btn=add('button',row.at?'★ 取消收藏':'☆ 收藏');
   btn.type='button';
-  btn.onclick=()=>toggle(row);
+  btn.onclick=()=>{
+    if(row.song && row.at && !confirm('取消收藏会移除这份合奏，建议先下载 WAV。继续吗？'))return;
+    toggle(row);
+  };
   if(row.post) card.append(downloadButton(row.post));
   return card;
 }
@@ -31,7 +36,7 @@ export function drawAlbum(grid,shop,now,act,view){
   const top=document.createElement('div');
   top.className='album-filter';
   grid.append(top);
-  for(const label of ['已收藏','全部','信件','花笺','旅行','奇遇','作品','明信片']){
+  for(const label of ['已收藏','全部','信件','花笺','旅行','奇遇','作品','明信片','八音盒']){
     const btn=document.createElement('button');
     btn.type='button'; btn.textContent=label;
     btn.setAttribute('aria-pressed',String(label===view.filter));
