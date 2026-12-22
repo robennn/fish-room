@@ -14,6 +14,18 @@ const live = {
 };
 const scenes = ['reading','tea','rest','chat','voice','diary'];
 const fields = {fullness:'饱腹度',energy:'精力',mood:'心情',hygiene:'清洁度',longing:'思念值',inspiration:'灵感'};
+let wardrobe=null,loadingWardrobe=false,retryAfter=0;
+async function loadWardrobe(){
+  if(wardrobe||loadingWardrobe||Date.now()<retryAfter)return;
+  loadingWardrobe=true;
+  try{
+    const bytes=atob(await api('/rest/v1/rpc/fish_wardrobe',{}));
+    if(!session)return;
+    wardrobe=URL.createObjectURL(new Blob([Uint8Array.from(bytes,v=>v.charCodeAt(0))],{type:'image/png'}));
+    render();
+  }catch{retryAfter=Date.now()+60000;$('notice').textContent='试衣图暂未加载，稍后自动重试。';}
+  finally{loadingWardrobe=false;}
+}
 let session, data, offset, image, timer, busy = false, message, lastPlan;
 const bars = {};
 for (const [key,label] of Object.entries(fields)) {
@@ -40,7 +52,7 @@ function render() {
   const traveling = current.id==='travel';
   const index = scenes.indexOf(task ? task[0] : current.scene);
   $('atlas').style.transform = 'translate(' + (-index%3*100/3) + '%, ' + (-Math.floor(index/3)*50) + '%)';
-  showShop(data.shop,scenes[index],at);
+  showShop(data.shop,scenes[index],at,{},wardrobe);
   renderDecor($('decor'),scenes[index],data.shop?.decor,data.shop?.garden,at,data.shop?.cat);
   $('clock').textContent = clock(at);
   $('origin').textContent = traveling ? '虚拟出游' : task ? '实时活动' : current.autonomous ? '自己选的' : '小屋日常';
@@ -87,6 +99,7 @@ async function visit(pat = false, order = null) {
       $('reply').textContent = data.rewarded ? (rest ? '唔……蹭蹭你的手。' : '嘿嘿，再靠近一点。') + ' ♡ +1' + (data.bonus ? ' 贝壳 +2' : '') : '头发要揉乱啦，等一会儿再来嘛。';
       clearTimeout(message); message = setTimeout(()=>{ $('reply').textContent=''; },4000);
     }
+    void loadWardrobe();
     if (order) return data.status;
     if (!image) {
       const blob = await api('/storage/v1/object/authenticated/fish-home/room-atlas.png');
@@ -115,6 +128,7 @@ $('pat').onclick = ()=>visit(true);
 $('exit').onclick = async () => {
   clearInterval(timer);
   $('home').hidden = true;
+  if(wardrobe)URL.revokeObjectURL(wardrobe);
   if (image) URL.revokeObjectURL(image);
   try {
     await fetch(url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey,Authorization:'Bearer '+session.access_token},

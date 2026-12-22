@@ -1,3 +1,5 @@
+import { outfit } from './room-wardrobe.js';
+import { drawWardrobe,todayLook } from './shop-wardrobe.js';
 import { parcel } from './room-surprise.js';
 import { drawSurprise } from './shop-surprise.js';
 import { hall } from './room-awards.js';
@@ -37,6 +39,10 @@ export function createShop(root, submit, picture) {
   let now;
   const radio=radioPanel();
   let notes={};
+  const wardrobeTab=el('button','wardrobe-tab','她的衣橱'),wear=el('button','today-look'),fitting={};
+  let atlas,lookKey;
+  wardrobeTab.onclick=()=>switchTab('wardrobe');
+  wear.onclick=()=>{switchTab('wardrobe');grid.scrollIntoView({block:'start'});};
   const surpriseTab=el('button','surprise-tab','她的惊喜'), surpriseView={};
   surpriseTab.onclick=()=>switchTab('surprises');
   const awardTab=el('button','award-tab','小屋成就馆'), awards={filter:'全部'};
@@ -92,12 +98,12 @@ export function createShop(root, submit, picture) {
   climate.append(weather,motion);
   const lights=el('div','pair-lights','✧ ︶ ☆ ︶ ✧ ︶ ☾ ︶ ✧ ︶ ☆ ︶ ✧');
   lights.setAttribute('aria-label','陪伴三十小时 · 窗边星灯');
-  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab,travelTab,catTab,bondTab,albumTab,studioTab,starTab,kitchenTab,postTab,mailTab,companyTab,musicTab,awardTab,surpriseTab); root.append(top,note,climate,radio.root,lights,tabs,feedback,preview,grid,help);
+  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab,travelTab,catTab,bondTab,albumTab,studioTab,starTab,kitchenTab,postTab,mailTab,companyTab,musicTab,awardTab,surpriseTab,wardrobeTab); root.append(top,note,wear,climate,radio.root,lights,tabs,feedback,preview,grid,help);
   root.hidden=true;
   travelTab.onclick=()=>switchTab('travel');
   gardenTab.onclick=()=>switchTab('garden');
   store.onclick=()=>switchTab('store'); pack.onclick=()=>switchTab('bag'); decorate.onclick=()=>switchTab('decor');
-  function switchTab(value) { tab=value; trial=null; feedback.textContent=''; draw(); }
+  function switchTab(value) { if(value!=='wardrobe')delete fitting.mode; tab=value; trial=null; feedback.textContent=''; draw(); }
   reset.onclick=()=>{ trial=null; draw(); };
   function showPreview() {
     preview.hidden=tab!=='decor';
@@ -154,6 +160,7 @@ export function createShop(root, submit, picture) {
         delete draft.value;
         feedback.textContent=action==='adopt'?item+'，欢迎回家！':'以后就叫你'+item+'啦。';
       }
+      else if(action==='dress') {delete fitting.mode; feedback.textContent='换好啦，今天就穿这套！';}
       else if(action==='unwrap') feedback.textContent='已经拆开啦，随时可以回来翻看。';
       else if(action==='surprise_pause'||action==='surprise_resume') feedback.textContent=action==='surprise_pause'?'已暂停新惊喜。':'她又可以准备惊喜啦。';
       else if(action==='cook') feedback.textContent='点心做好啦，食谱已更新。';
@@ -203,7 +210,10 @@ export function createShop(root, submit, picture) {
     surpriseTab.textContent=packageInfo?.ready?'🎁 有礼物可拆':packageInfo?'她的惊喜 · 有线索':'她的惊喜';
     awardTab.textContent='✦ 小屋成就馆　'+badges.total+' / 36';
     companyTab.textContent=run?'陪伴中 · '+Math.ceil((run.due-now)/60000)+' 分钟':'陪伴模式';
-    const key=JSON.stringify([tab,trial,scene,state,packageInfo?.clue,notes,timeKey,ready,!!run,tab==='company'&&Math.floor((now+28800000)/86400000)]);
+    const look=outfit(state,now),nextKey=look.code+'|'+atlas;
+    if(nextKey!==lookKey){todayLook(wear,look,atlas);lookKey=nextKey;}
+    if(fitting.mode===look.mode)delete fitting.mode;
+    const key=JSON.stringify([tab,nextKey,look.season,trial,scene,state,packageInfo?.clue,notes,timeKey,ready,!!run,tab==='company'&&Math.floor((now+28800000)/86400000)]);
     if(key===rendered || ((tab==='cat'||tab==='bond') && !busy && grid.querySelector('input:focus'))) return;
     rendered=key;
     wallet.textContent='🐚  '+state.shells+' 枚贝壳';
@@ -229,8 +239,10 @@ export function createShop(root, submit, picture) {
     musicTab.setAttribute('aria-pressed',String(tab==='music'));
     awardTab.setAttribute('aria-pressed',String(tab==='awards'));
     surpriseTab.setAttribute('aria-pressed',String(tab==='surprises'));
-    help.hidden=tab==='surprises'||tab==='awards'||tab==='music'||tab==='company'||tab==='mail'||tab==='post'||tab==='kitchen'||tab==='stars'||tab==='studio'||tab==='album'||tab==='bond'||tab==='cat'||tab==='decor'||tab==='garden'||tab==='travel';
+    wardrobeTab.setAttribute('aria-pressed',String(tab==='wardrobe'));
+    help.hidden=tab==='wardrobe'||tab==='surprises'||tab==='awards'||tab==='music'||tab==='company'||tab==='mail'||tab==='post'||tab==='kitchen'||tab==='stars'||tab==='studio'||tab==='album'||tab==='bond'||tab==='cat'||tab==='decor'||tab==='garden'||tab==='travel';
     grid.replaceChildren();
+    if(tab==='wardrobe')return drawWardrobe(grid,state,now,act,fitting,atlas);
     if(tab==='surprises')return drawSurprise(grid,state,now,act,surpriseView,notes);
     if(tab==='awards') return drawAwards(grid,badges,awards,value=>{
       switchTab(value);tabs.scrollIntoView({block:'start'});
@@ -262,5 +274,5 @@ export function createShop(root, submit, picture) {
       grid.append(cell);
     }
   }
-  return (stateValue,currentScene,at=Date.now(),localNotes={})=>{ notes=localNotes; now=at; scene=currentScene; state=stateValue; root.hidden=!state; draw(); };
+  return (stateValue,currentScene,at=Date.now(),localNotes={},wardrobeSrc='/room/wardrobe.png')=>{ atlas=wardrobeSrc; notes=localNotes; now=at; scene=currentScene; state=stateValue; root.hidden=!state; draw(); };
 }
