@@ -444,3 +444,25 @@ body.treasure-view .stats{display:none}
 .shell-shop .look-row button[aria-pressed=true],.shell-tabs .wardrobe-tab[aria-pressed=true]{color:white;background:#67548a}
 .shell-shop .look-row .look-save{width:100%;background:#375972;color:#fff}
 @container (max-width:480px){.look-mirror,.look-controls{grid-column:1/-1}.look-mirror .look-photo{max-width:210px;justify-self:center}}
+
+.festoon{position:absolute;top:0;left:31%;width:41%;display:flex;justify-content:space-around;pointer-events:none;container-type:inline-size}
+.festoon[hidden]{display:none}
+.festoon span{position:relative;display:grid;place-items:center;margin-top:var(--drop);width:11cqw;height:14cqw;background:var(--ink);color:var(--paper);font:700 7cqw Georgia,serif;border:1px solid var(--paper);border-radius:3px 3px 50% 50%;box-shadow:0 2px 4px #51342025;animation:season-sway 4s ease-in-out infinite alternate;transform-origin:50% 0}
+.festoon span:before{content:'';position:absolute;height:var(--drop);bottom:100%;width:1px;background:var(--ink)}
+.festoon span:nth-child(even){background:var(--paper);color:var(--ink);animation-delay:-2s}
+@keyframes season-sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.room-still .festoon span{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.festoon span{animation:none}}
+.shell-tabs:has(.festival-tab) .festival-tab{grid-column:1/-1;white-space:normal;background:#f6e5ce;color:#78472f}
+.shell-tabs .festival-tab[aria-pressed=true]{background:#894433;color:white}
+.festival-panel{grid-column:1/-1;display:grid;gap:12px;line-height:1.8}
+.festival-head,.festival-card{padding:16px;border-radius:16px;background:#f0f4f3}
+.festival-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.shell-shop .festival-bar button{flex:auto;background:white;color:#385664;border:1px solid #55706533}
+.shell-shop .festival-bar [aria-pressed=true],.shell-shop .festival-save{background:#375969;color:white}
+.festival-card{background:linear-gradient(120deg,#fffdf7,var(--paper));border:1px solid #604d411f;color:#463d43}
+.festival-card strong{display:block;font-size:18px;margin-top:6px}
+.festival-card p{margin:10px 0}
+.festival-stamp{display:inline-block;border:2px dotted var(--ink);color:var(--ink);border-radius:9px;padding:3px 12px;background:#fffaf1;font-weight:600}
+.festival-archive summary{cursor:pointer}
+.festival-archive article{margin-top:10px}
