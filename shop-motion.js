@@ -5,6 +5,7 @@ export function action(current={},scene){
   if(current.id==='travel')return 'away';
   if(['nap','sleep'].includes(id))return 'sleep';
   if(['water-pot','yard-flowers'].includes(id))return 'water';
+  if(current.id==='accompany'&&current.task==='画画')return 'paint';
   if(id==='lane-walk')return 'walk';
   if(id==='stretch')return 'stretch';
   if(['little-doodle','sketch-corner','studio-0'].includes(id))return 'paint';
@@ -107,6 +108,13 @@ function background(b,{sky,space,decor:d,mode}){
 const sin=Math.sin;
 export function paintingFor(model){
   if(model?.style!=='watercolor')return null;
+  if(!model.space){
+    const {mode,activity}=model;
+    if(mode==='type'&&activity==='chat')return 'reply';
+    if(mode==='write'&&['diary','little-note','wish-note','work','study','extra'].includes(activity))return 'write';
+    if(mode==='read'&&['read-book','read-comic','reread-page','studio-1','work','study','extra'].includes(activity))return 'read';
+    if(mode==='paint'||mode==='listen')return mode;
+  }
   const space={tea:'balcony',meal:'kitchen',water:'yard',sleep:'bedroom'}[model.mode];
   return space&&space===model.space?model.mode:null;
 }

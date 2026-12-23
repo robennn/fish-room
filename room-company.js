@@ -33,7 +33,7 @@ export function activeCompany(shop,now){
 export function companySlot(shop,now){
   const r=activeCompany(shop,now);
   if(!r)return null;
-  return {id:'accompany',activityId:r.mode,since:r.at,until:r.due,scene:r.scene,kind:'virtual',
+  return {id:'accompany',activityId:r.mode,task:r.activity,since:r.at,until:r.due,scene:r.scene,kind:'virtual',
     title:'陪你'+r.user+' · 我在'+r.activity,description:'安静陪到 '+clock(r.due)+'，还有 '+Math.ceil((r.due-now)/60000)+' 分钟。',
     pause:'计时还在继续，我听着呢。'};
 }

@@ -116,7 +116,7 @@ export function createShop(root, submit, picture, loadArt=id=>'/room/'+id+'.gif'
   };
   const demo=el('details','fish-demo'),select=el('select',''),holder=el('div',''),anchor=el('span','');
   select.setAttribute('aria-label','预览动作');
-  const examples={tea:'喝茶',sleep:'睡觉',water:'浇花',meal:'吃饭',walk:'散步',read:'翻书',mix:'搅拌',paint:'画画',write:'写字',type:'打字',sing:'哼歌',stretch:'伸懒腰'};
+  const examples={tea:'喝茶',sleep:'睡觉',water:'浇花',meal:'吃饭',read:'看书',write:'写日记',paint:'画画',listen:'听音乐',type:'回复消息',walk:'散步',mix:'搅拌',sing:'哼歌',stretch:'伸懒腰'};
   for(const [id,label] of Object.entries(examples))select.add(new Option(label,id));
   holder.append(anchor);
   demo.append(el('summary','','动作预览'),select,el('span','','仅供预览，不改变当前活动'),holder);
@@ -124,7 +124,8 @@ export function createShop(root, submit, picture, loadArt=id=>'/room/'+id+'.gif'
     if(!demo.open||!model)return showSample?.(null);
     showSample??=createMotion(anchor,loadArt);
     const mode=select.value,space=({meal:'kitchen',mix:'kitchen',tea:'balcony',sleep:'bedroom',water:'yard'})[mode];
-    showSample({...model,mode,space,still,style:style.value==='live'?'live':'watercolor'});
+    const activity=({type:'chat',read:'read-book',write:'diary'})[mode]||mode;
+    showSample({...model,mode,space,activity,still,style:style.value==='live'?'live':'watercolor'});
   }
   demo.ontoggle=select.onchange=sample;
   const pref='fish-room-still';
@@ -132,7 +133,7 @@ export function createShop(root, submit, picture, loadArt=id=>'/room/'+id+'.gif'
   try { still=localStorage.getItem(pref)==='1'; } catch {}
   function applyMotion(){
     document.documentElement.classList.toggle('room-still',still);
-    hint.textContent=style.value==='watercolor'?'阳台喝茶、卧室睡觉、厨房吃饭、庭院浇花使用固定穿搭，其余活动沿用 Q 版。':'';
+    hint.textContent=style.value==='watercolor'?'9 种水彩日常使用固定穿搭，其余活动沿用 Q 版。展开动作预览即可查看。':'';
     if(model)renderMotion({...model,still});
     sample();
     motion.textContent=still?'开启动效':'暂停动效';
@@ -349,7 +350,7 @@ export function createShop(root, submit, picture, loadArt=id=>'/room/'+id+'.gif'
     }
   }
   return (stateValue,currentScene,at=Date.now(),localNotes={},wardrobeSrc='/room/wardrobe.png',space,src='/room/rooms.png',current={})=>{
-    model=stateValue?{style:style.value,mode:action(current,currentScene),look:outfit(stateValue,at),space,
+    model=stateValue?{style:style.value,activity:current.activityId||current.id,mode:action(current,currentScene),look:outfit(stateValue,at),space,
       sky:roomSky(at),decor:stateValue.decor||{},cat:!!stateValue.cat?.name}:null;
     renderMotion(model&&{...model,still});
     sample();
