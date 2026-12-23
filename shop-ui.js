@@ -1,3 +1,5 @@
+import { drawSpaces,spaceLayer } from './shop-spaces.js';
+import { unlocked } from './room-spaces.js';
 import { drawCafe } from './shop-cafe.js';
 import { shift } from './room-cafe.js';
 import { festival,stories } from './room-festival.js';
@@ -43,6 +45,9 @@ export function createShop(root, submit, picture) {
   let now;
   const radio=radioPanel();
   let notes={};
+  const mapTab=el('button','space-tab'),tour={},showSpace=spaceLayer(picture);
+  let locationId,roomAtlas;
+  mapTab.onclick=()=>switchTab('map');
   const cafeTab=el('button','cafe-tab'),cafeDraft={};
   cafeTab.onclick=()=>switchTab('cafe');
   const festivalTab=el('button','festival-tab'),decorateSeason=bunting(picture),storyDraft={};
@@ -106,7 +111,7 @@ export function createShop(root, submit, picture) {
   climate.append(weather,motion);
   const lights=el('div','pair-lights','✧ ︶ ☆ ︶ ✧ ︶ ☾ ︶ ✧ ︶ ☆ ︶ ✧');
   lights.setAttribute('aria-label','陪伴三十小时 · 窗边星灯');
-  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab,travelTab,catTab,bondTab,albumTab,studioTab,starTab,kitchenTab,postTab,mailTab,companyTab,musicTab,awardTab,surpriseTab,wardrobeTab,festivalTab,cafeTab); root.append(top,note,wear,climate,radio.root,lights,tabs,feedback,preview,grid,help);
+  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab,travelTab,catTab,bondTab,albumTab,studioTab,starTab,kitchenTab,postTab,mailTab,companyTab,musicTab,awardTab,surpriseTab,wardrobeTab,festivalTab,cafeTab,mapTab); root.append(top,note,wear,climate,radio.root,lights,tabs,feedback,preview,grid,help);
   root.hidden=true;
   travelTab.onclick=()=>switchTab('travel');
   gardenTab.onclick=()=>switchTab('garden');
@@ -208,6 +213,7 @@ export function createShop(root, submit, picture) {
   function bond(id) { return catalog[id][1]===24 ? 3 : catalog[id][1]===12 ? 2 : 1; }
   function draw() {
     if(!state) return;
+    mapTab.textContent='⌂ 小屋地图 · '+unlocked(state.bond).length+' / 4';
     const cafe=state.relationship?.cafe;
     cafeTab.textContent='☕ 潮汐咖啡馆 · '+(!cafe?'一起开店':cafe.paused?'休店中':cafe.cash+' 店金');
     const calendar=festival(state,now);
@@ -233,7 +239,7 @@ export function createShop(root, submit, picture) {
     const look=outfit(state,now),nextKey=look.code+'|'+atlas;
     if(nextKey!==lookKey){todayLook(wear,look,atlas);lookKey=nextKey;}
     if(fitting.mode===look.mode)delete fitting.mode;
-    const key=JSON.stringify([tab,tab==='cafe'&&shift(now).at,nextKey,calendar.date,look.season,trial,scene,state,packageInfo?.clue,notes,timeKey,ready,!!run,tab==='company'&&Math.floor((now+28800000)/86400000)]);
+    const key=JSON.stringify([tab,locationId,roomAtlas,tab==='cafe'&&shift(now).at,nextKey,calendar.date,look.season,trial,scene,state,packageInfo?.clue,notes,timeKey,ready,!!run,tab==='company'&&Math.floor((now+28800000)/86400000)]);
     if(key===rendered || ((tab==='cat'||tab==='bond') && !busy && grid.querySelector('input:focus'))) return;
     rendered=key;
     wallet.textContent='🐚  '+state.shells+' 枚贝壳';
@@ -262,8 +268,12 @@ export function createShop(root, submit, picture) {
     wardrobeTab.setAttribute('aria-pressed',String(tab==='wardrobe'));
     festivalTab.setAttribute('aria-pressed',String(tab==='festival'));
     cafeTab.setAttribute('aria-pressed',String(tab==='cafe'));
-    help.hidden=tab==='cafe'||tab==='festival'||tab==='wardrobe'||tab==='surprises'||tab==='awards'||tab==='music'||tab==='company'||tab==='mail'||tab==='post'||tab==='kitchen'||tab==='stars'||tab==='studio'||tab==='album'||tab==='bond'||tab==='cat'||tab==='decor'||tab==='garden'||tab==='travel';
+    mapTab.setAttribute('aria-pressed',String(tab==='map'));
+    help.hidden=tab==='map'||tab==='cafe'||tab==='festival'||tab==='wardrobe'||tab==='surprises'||tab==='awards'||tab==='music'||tab==='company'||tab==='mail'||tab==='post'||tab==='kitchen'||tab==='stars'||tab==='studio'||tab==='album'||tab==='bond'||tab==='cat'||tab==='decor'||tab==='garden'||tab==='travel';
     grid.replaceChildren();
+    if(tab==='map')return drawSpaces(grid,state,locationId,roomAtlas,tour,value=>{
+      switchTab(value);grid.scrollIntoView({block:'start'});
+    });
     if(tab==='cafe')return drawCafe(grid,state,now,act,cafeDraft);
     if(tab==='festival')return drawFestival(grid,calendar,act,storyDraft);
     if(tab==='wardrobe')return drawWardrobe(grid,state,now,act,fitting,atlas);
@@ -298,5 +308,7 @@ export function createShop(root, submit, picture) {
       grid.append(cell);
     }
   }
-  return (stateValue,currentScene,at=Date.now(),localNotes={},wardrobeSrc='/room/wardrobe.png')=>{ atlas=wardrobeSrc; notes=localNotes; now=at; scene=currentScene; state=stateValue; root.hidden=!state; draw(); };
+  return (stateValue,currentScene,at=Date.now(),localNotes={},wardrobeSrc='/room/wardrobe.png',space,src='/room/rooms.png')=>{
+    locationId=space;roomAtlas=src;showSpace(space,src);
+    atlas=wardrobeSrc; notes=localNotes; now=at; scene=currentScene; state=stateValue; root.hidden=!state; draw(); };
 }

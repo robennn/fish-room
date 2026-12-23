@@ -484,3 +484,16 @@ body.treasure-view .stats{display:none}
 .shell-shop .cafe button[aria-pressed=true],.shell-shop .cafe .cafe-primary{background:#23594e;color:white}
 .cafe-book div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;font-size:12px;border-top:1px dashed #dcc8ad;padding-top:6px}
 .cafe-book b{color:#206152}
+
+.shell-tabs:has(.space-tab) .space-tab{grid-column:1/-1;background:#d4e6f4;color:#284e68}
+.shell-tabs .space-tab[aria-pressed=true]{background:#325c79;color:white}
+.space-art{background-repeat:no-repeat;background-size:200% 200%;background-color:#f5efe1}
+.space-live{position:absolute;inset:0;pointer-events:none}
+.space-live[hidden],.space-live:not([hidden])~.room-decor{display:none}
+.space-map{grid-column:1/-1;display:grid;gap:10px;background:#edf5fb;padding:14px;border-radius:16px;line-height:1.6}
+.space-doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.shell-shop .space-door{background:#fffefa;color:#32546a;border:1px solid #cadde5;display:grid;gap:3px}
+.shell-shop .space-door[aria-pressed=true],.shell-shop .space-tour button{background:#325c79;color:white}
+.space-tour{display:grid;gap:8px}
+.space-tour p{margin:0}
+.space-preview{aspect-ratio:1;border-radius:14px;width:min(100%,480px);justify-self:center}

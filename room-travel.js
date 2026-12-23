@@ -1,5 +1,6 @@
 import { companySlot } from './room-company.js';
-import { roomRoutine, freeTime } from './room-routine.js';
+import { inSpace } from './room-spaces.js';
+import { roomRoutine, freeTime, roomSky } from './room-routine.js';
 
 export const routes = {
   shore: {
@@ -70,7 +71,7 @@ export function travelView(journey,at) {
 }
 
 export function roomSchedule(journey,at,life) {
-  const home=t=>freeTime(roomRoutine(t,true),life);
+  const home=t=>inSpace(freeTime(roomRoutine(t,true),life),life?.bond,roomSky(t).rain);
   const plan=t=>{
     const next=[];
     for(let i=0;i<3;i++) { const item=home(t); next.push(item); t=item.until; }
