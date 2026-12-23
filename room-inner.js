@@ -1,3 +1,4 @@
+import { growth } from './room-growth.js';
 import { careValues } from './room-values.js';
 
 const lines = {
@@ -28,6 +29,11 @@ export function innerView(life, at, current = {}, tone = '') {
   else if (stats.energy<40) mood = '慵懒';
   else if (stats.longing>=60 && stats.longing<80) mood = '思念';
   else if (stats.mood>=80) mood = '开心';
+  if(current.activityId?.startsWith('habit-')&&!tone&&!stats.recentPat&&!stats.gift){
+    const g=growth(life,at);
+    const r=g.rows.find(row=>'habit-'+row.id===current.activityId);
+    if(g.enabled&&r)return {mood,thought:r.thought};
+  }
   const choices = sleeping ? ['呼……再睡一小会儿。','唔……枕头好软。']
     : current.id==='travel' && mood==='期待' ? ['下一站会遇到什么呢？','想挑一段好看的路，记在心里。']
     : tone==='quiet' ? ['就这样安静地陪一会儿吧。'] : lines[mood];

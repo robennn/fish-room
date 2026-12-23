@@ -1,3 +1,4 @@
+import { habitSlot } from './room-growth.js';
 import { studioSlot } from './room-studio.js';
 import { careValues, gardenView, catView } from './room-values.js';
 
@@ -93,6 +94,8 @@ export function freeTime(slot, life) {
   if (!life) return slot;
   const practice=studioSlot(slot,life.studio);
   if(practice)return practice;
+  const habit=habitSlot(slot,life);
+  if(habit)return habit;
   const {since, id}=slot;
   const day=Math.floor((since+ZONE)/86400000);
   const roll=hash(day+':'+id);

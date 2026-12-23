@@ -497,3 +497,18 @@ body.treasure-view .stats{display:none}
 .space-tour{display:grid;gap:8px}
 .space-tour p{margin:0}
 .space-preview{aspect-ratio:1;border-radius:14px;width:min(100%,480px);justify-self:center}
+
+.shell-tabs:has(.growth-tab) :is(.space-tab,.growth-tab){grid-column:span 3}
+.shell-tabs .growth-tab{background:#e4efda;color:#365536}
+.shell-tabs .growth-tab[aria-pressed=true]{background:#43614c;color:white}
+.growth-book{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(202px,100%),1fr));gap:10px;line-height:1.65;color:#364c40}
+.growth-header,.growth-rules{grid-column:1/-1}
+.growth-header{background:linear-gradient(115deg,#e1efd9,#fff2d5);padding:16px;border-radius:16px}
+.growth-header strong{font-size:17px}
+.growth-book p{margin:6px 0}
+.growth-book .growth-card{margin:0;display:grid;gap:5px;padding:13px;background:#fffdf6;border:1px solid #e4e7d6;border-radius:15px;box-shadow:none}
+.growth-title,.growth-track{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.growth-title span{color:#81562e;font-size:12px}
+.growth-track i{flex:1;height:8px;border-radius:6px;background:#e8ebdf}
+.growth-track .filled{background:#689375}
+.shell-shop .growth-header button{background:#385a44;color:white}

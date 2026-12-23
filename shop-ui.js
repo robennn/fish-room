@@ -1,3 +1,5 @@
+import { growth } from './room-growth.js';
+import { drawGrowth } from './shop-growth.js';
 import { drawSpaces,spaceLayer } from './shop-spaces.js';
 import { unlocked } from './room-spaces.js';
 import { drawCafe } from './shop-cafe.js';
@@ -45,6 +47,8 @@ export function createShop(root, submit, picture) {
   let now;
   const radio=radioPanel();
   let notes={};
+  const growthTab=el('button','growth-tab','她的成长');
+  growthTab.onclick=()=>switchTab('growth');
   const mapTab=el('button','space-tab'),tour={},showSpace=spaceLayer(picture);
   let locationId,roomAtlas;
   mapTab.onclick=()=>switchTab('map');
@@ -111,7 +115,7 @@ export function createShop(root, submit, picture) {
   climate.append(weather,motion);
   const lights=el('div','pair-lights','✧ ︶ ☆ ︶ ✧ ︶ ☾ ︶ ✧ ︶ ☆ ︶ ✧');
   lights.setAttribute('aria-label','陪伴三十小时 · 窗边星灯');
-  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab,travelTab,catTab,bondTab,albumTab,studioTab,starTab,kitchenTab,postTab,mailTab,companyTab,musicTab,awardTab,surpriseTab,wardrobeTab,festivalTab,cafeTab,mapTab); root.append(top,note,wear,climate,radio.root,lights,tabs,feedback,preview,grid,help);
+  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab,travelTab,catTab,bondTab,albumTab,studioTab,starTab,kitchenTab,postTab,mailTab,companyTab,musicTab,awardTab,surpriseTab,wardrobeTab,festivalTab,cafeTab,mapTab,growthTab); root.append(top,note,wear,climate,radio.root,lights,tabs,feedback,preview,grid,help);
   root.hidden=true;
   travelTab.onclick=()=>switchTab('travel');
   gardenTab.onclick=()=>switchTab('garden');
@@ -173,6 +177,7 @@ export function createShop(root, submit, picture) {
         delete draft.value;
         feedback.textContent=action==='adopt'?item+'，欢迎回家！':'以后就叫你'+item+'啦。';
       }
+      else if(action==='growth')feedback.textContent=item==='off'?'已关闭偏好对聊天和日常的影响。':'已恢复偏好影响。';
       else if(action==='cafe'){
         feedback.textContent=({rest:'门牌已经翻到休息中。',resume:'重新开门啦！',upgrade:'升级完成，下一场开始生效。'})[item]||
           (item.startsWith('open')?'开张啦，第一笔收入已记账。':'菜单和定价已经更新。');
@@ -269,8 +274,12 @@ export function createShop(root, submit, picture) {
     festivalTab.setAttribute('aria-pressed',String(tab==='festival'));
     cafeTab.setAttribute('aria-pressed',String(tab==='cafe'));
     mapTab.setAttribute('aria-pressed',String(tab==='map'));
-    help.hidden=tab==='map'||tab==='cafe'||tab==='festival'||tab==='wardrobe'||tab==='surprises'||tab==='awards'||tab==='music'||tab==='company'||tab==='mail'||tab==='post'||tab==='kitchen'||tab==='stars'||tab==='studio'||tab==='album'||tab==='bond'||tab==='cat'||tab==='decor'||tab==='garden'||tab==='travel';
+    growthTab.setAttribute('aria-pressed',String(tab==='growth'));
+    help.hidden=tab==='growth'||tab==='map'||tab==='cafe'||tab==='festival'||tab==='wardrobe'||tab==='surprises'||tab==='awards'||tab==='music'||tab==='company'||tab==='mail'||tab==='post'||tab==='kitchen'||tab==='stars'||tab==='studio'||tab==='album'||tab==='bond'||tab==='cat'||tab==='decor'||tab==='garden'||tab==='travel';
     grid.replaceChildren();
+    if(tab==='growth')return drawGrowth(grid,growth(state,now),act,value=>{
+      switchTab(value);grid.scrollIntoView({block:'start'});
+    });
     if(tab==='map')return drawSpaces(grid,state,locationId,roomAtlas,tour,value=>{
       switchTab(value);grid.scrollIntoView({block:'start'});
     });
