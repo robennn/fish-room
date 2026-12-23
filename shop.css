@@ -512,3 +512,18 @@ body.treasure-view .stats{display:none}
 .growth-track i{flex:1;height:8px;border-radius:6px;background:#e8ebdf}
 .growth-track .filled{background:#689375}
 .shell-shop .growth-header button{background:#385a44;color:white}
+
+/* The caption stays below the animated stage, even with large system fonts. */
+.fish-stage{display:none}
+.fish-live:is(.scene,.room-scene-frame){aspect-ratio:auto;background:#fffaf1}
+.fish-live > :is(#atlas,.room-picture,.space-live,.room-decor){display:none!important}
+.fish-live > .fish-stage:not([hidden]){display:block;width:100%;height:auto;pointer-events:none}
+.fish-live > :is(.room-speech,.caption){position:relative;inset:auto;border-radius:0;box-shadow:none;display:flow-root}
+.room-climate{gap:6px;flex-wrap:wrap}
+.room-climate .fish-toggle:not([hidden]){display:inline-block;margin-left:auto}
+
+.fish-demo{margin:10px 0;color:#506f79;font-size:12px}
+.fish-demo summary{cursor:pointer}
+.fish-demo select{margin:10px 10px 10px 0;padding:5px 10px;border-radius:10px;border:1px solid #a9c9cb;color:inherit;background:#fff}
+.fish-demo .fish-stage{border-radius:15px}
+.room-climate .fish-toggle[hidden]{display:none}
