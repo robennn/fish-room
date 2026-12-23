@@ -41,7 +41,7 @@ function el(tag, cls, text='') {
   if(tag==='button') node.type='button';
   return node;
 }
-export function createShop(root, submit, picture) {
+export function createShop(root, submit, picture, loadArt=id=>'/room/'+id+'.gif') {
   let state, tab='store', busy=false, rendered, scene, trial=null;
   const top=el('div','shell-top'), wallet=el('strong',''), claim=el('button','shell-claim');
   const tabs=el('div','shell-tabs'), store=el('button','','礼物商店'), pack=el('button','');
@@ -100,19 +100,31 @@ export function createShop(root, submit, picture) {
   const help=el('details','shell-help');
   help.append(el('summary','','贝壳和礼物怎么用？'),el('p','','初始 30 枚，每天可领 12 枚。每天前 3 次有效摸头各得 2 枚，北京时间零点重置。购买后从背包送出，亲密度永久增加，其他加成在两小时内逐渐消退，同一属性取最高值，上限 100。'));
   const climate=el('div','room-climate'), weather=el('span',''), motion=el('button','');
-  const toggle=el('button','fish-toggle'), renderMotion=createMotion(picture,toggle);
+  const style=el('select','fish-style'), renderMotion=createMotion(picture,loadArt);
+  style.setAttribute('aria-label','小屋画风');
+  for(const [id,label] of [['watercolor','水彩动图'],['live','Q 版换装'],['comic','原版漫画']])style.add(new Option(label,id));
+  try{
+    const saved=localStorage.getItem('fish-stage');
+    if(saved==='comic'||saved==='chibi')style.value=saved==='comic'?'comic':'live';
+  }catch{}
+  const hint=el('div','fish-hint');
   let model,showSample;
+  style.onchange=()=>{
+    try{localStorage.setItem('fish-stage',style.value==='live'?'chibi':style.value)}catch{}
+    if(model)model.style=style.value;
+    applyMotion();
+  };
   const demo=el('details','fish-demo'),select=el('select',''),holder=el('div',''),anchor=el('span','');
   select.setAttribute('aria-label','预览动作');
-  const examples={walk:'散步',read:'翻书',tea:'喝茶',sleep:'小憩',water:'浇花',meal:'吃饭',mix:'搅拌',paint:'画画',write:'写字',type:'打字',sing:'哼歌',stretch:'伸懒腰'};
+  const examples={tea:'喝茶',sleep:'睡觉',water:'浇花',meal:'吃饭',walk:'散步',read:'翻书',mix:'搅拌',paint:'画画',write:'写字',type:'打字',sing:'哼歌',stretch:'伸懒腰'};
   for(const [id,label] of Object.entries(examples))select.add(new Option(label,id));
   holder.append(anchor);
   demo.append(el('summary','','动作预览'),select,el('span','','仅供预览，不改变当前活动'),holder);
   function sample(){
     if(!demo.open||!model)return showSample?.(null);
-    showSample??=createMotion(anchor,null);
+    showSample??=createMotion(anchor,loadArt);
     const mode=select.value,space=({meal:'kitchen',mix:'kitchen',tea:'balcony',sleep:'bedroom',water:'yard'})[mode];
-    showSample({...model,mode,space,still});
+    showSample({...model,mode,space,still,style:style.value==='live'?'live':'watercolor'});
   }
   demo.ontoggle=select.onchange=sample;
   const pref='fish-room-still';
@@ -120,6 +132,7 @@ export function createShop(root, submit, picture) {
   try { still=localStorage.getItem(pref)==='1'; } catch {}
   function applyMotion(){
     document.documentElement.classList.toggle('room-still',still);
+    hint.textContent=style.value==='watercolor'?'阳台喝茶、卧室睡觉、厨房吃饭、庭院浇花使用固定穿搭，其余活动沿用 Q 版。':'';
     if(model)renderMotion({...model,still});
     sample();
     motion.textContent=still?'开启动效':'暂停动效';
@@ -130,10 +143,10 @@ export function createShop(root, submit, picture) {
     try { localStorage.setItem(pref,still?'1':'0'); } catch {}
   };
   applyMotion();
-  climate.append(weather,toggle,motion);
+  climate.append(weather,style,motion);
   const lights=el('div','pair-lights','✧ ︶ ☆ ︶ ✧ ︶ ☾ ︶ ✧ ︶ ☆ ︶ ✧');
   lights.setAttribute('aria-label','陪伴三十小时 · 窗边星灯');
-  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab,travelTab,catTab,bondTab,albumTab,studioTab,starTab,kitchenTab,postTab,mailTab,companyTab,musicTab,awardTab,surpriseTab,wardrobeTab,festivalTab,cafeTab,mapTab,growthTab); root.append(top,note,wear,climate,demo,radio.root,lights,tabs,feedback,preview,grid,help);
+  top.append(wallet,claim); tabs.append(store,pack,decorate,gardenTab,travelTab,catTab,bondTab,albumTab,studioTab,starTab,kitchenTab,postTab,mailTab,companyTab,musicTab,awardTab,surpriseTab,wardrobeTab,festivalTab,cafeTab,mapTab,growthTab); root.append(top,note,wear,climate,hint,demo,radio.root,lights,tabs,feedback,preview,grid,help);
   root.hidden=true;
   travelTab.onclick=()=>switchTab('travel');
   gardenTab.onclick=()=>switchTab('garden');
@@ -336,7 +349,7 @@ export function createShop(root, submit, picture) {
     }
   }
   return (stateValue,currentScene,at=Date.now(),localNotes={},wardrobeSrc='/room/wardrobe.png',space,src='/room/rooms.png',current={})=>{
-    model=stateValue?{mode:action(current,currentScene),look:outfit(stateValue,at),space,
+    model=stateValue?{style:style.value,mode:action(current,currentScene),look:outfit(stateValue,at),space,
       sky:roomSky(at),decor:stateValue.decor||{},cat:!!stateValue.cat?.name}:null;
     renderMotion(model&&{...model,still});
     sample();

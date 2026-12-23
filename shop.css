@@ -520,10 +520,12 @@ body.treasure-view .stats{display:none}
 .fish-live > .fish-stage:not([hidden]){display:block;width:100%;height:auto;pointer-events:none}
 .fish-live > :is(.room-speech,.caption){position:relative;inset:auto;border-radius:0;box-shadow:none;display:flow-root}
 .room-climate{gap:6px;flex-wrap:wrap}
-.room-climate .fish-toggle:not([hidden]){display:inline-block;margin-left:auto}
 
 .fish-demo{margin:10px 0;color:#506f79;font-size:12px}
 .fish-demo summary{cursor:pointer}
 .fish-demo select{margin:10px 10px 10px 0;padding:5px 10px;border-radius:10px;border:1px solid #a9c9cb;color:inherit;background:#fff}
 .fish-demo .fish-stage{border-radius:15px}
-.room-climate .fish-toggle[hidden]{display:none}
+.fish-style{margin-left:auto;min-height:32px;padding:4px 8px;border:1px solid #cededb;border-radius:12px;background:#fffaf3;color:#466672;font-size:12px}
+.fish-hint:not(:empty){color:#617b82;font-size:12px;line-height:1.6;margin:7px 0}
+.painted-scene>.festoon{display:none}
+.fish-live>.fish-stage[hidden]{display:none!important}

@@ -52,7 +52,19 @@ for (const [key,label] of Object.entries(fields)) {
 const backdrop=document.createElement('div');
 backdrop.className='journey-layer'; backdrop.hidden=true; backdrop.setAttribute('role','img');
 $('decor').after(backdrop);
-const showShop = createShop($('shop'),order=>visit(false,order),$('atlas'));
+const paintings=new Map();
+function loadPainting(activity){
+  if(!paintings.has(activity)){
+    paintings.set(activity,api('/rest/v1/rpc/fish_painting',{activity}).then(encoded=>{
+      if(!session||!encoded)throw Error('missing painting');
+      const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+      if(String.fromCharCode(...bytes.slice(0,3))!=='GIF')throw Error('invalid painting');
+      return URL.createObjectURL(new Blob([bytes],{type:'image/gif'}));
+    }).catch(err=>{paintings.delete(activity);throw err}));
+  }
+  return paintings.get(activity);
+}
+const showShop = createShop($('shop'),order=>visit(false,order),$('atlas'),loadPainting);
 function render() {
   const at = Date.now()+offset;
   const stats = careValues({bond:data.local+data.remote,chat:data.chat,pat:data.pat,gifts:data.shop?.gifts},at);
@@ -142,6 +154,8 @@ $('pat').onclick = ()=>visit(true);
 $('exit').onclick = async () => {
   clearInterval(timer);
   $('home').hidden = true;
+  for(const pending of paintings.values())pending.then(url=>URL.revokeObjectURL(url),()=>{});
+  paintings.clear();
   if(rooms)URL.revokeObjectURL(rooms);
   if(wardrobe)URL.revokeObjectURL(wardrobe);
   if (image) URL.revokeObjectURL(image);

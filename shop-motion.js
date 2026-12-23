@@ -105,19 +105,51 @@ function background(b,{sky,space,decor:d,mode}){
   }
 }
 const sin=Math.sin;
-export function createMotion(picture,toggle){
+export function paintingFor(model){
+  if(model?.style!=='watercolor')return null;
+  const space={tea:'balcony',meal:'kitchen',water:'yard',sleep:'bedroom'}[model.mode];
+  return space&&space===model.space?model.mode:null;
+}
+
+export function createMotion(picture,loadArt){
+
   const frame=picture.parentElement,canvas=document.createElement('canvas');
   const cache=document.createElement('canvas');
   for(const c of [cache,canvas]){c.width=960;c.height=736}
   const ctx=canvas.getContext('2d'),bg=cache.getContext('2d');
-  if(!ctx||!bg||!ctx.roundRect){if(toggle)toggle.hidden=true;return ()=>{}}
+  if(!ctx||!bg||!ctx.roundRect)return ()=>{}
   ctx.scale(2,2);bg.scale(2,2);
   const b=brushes(ctx),base=brushes(bg);
   canvas.className='fish-stage';canvas.hidden=true;canvas.setAttribute('aria-hidden','true');
   picture.after(canvas);
-  let enabled=true,visible=true,model,key,request,last=null,time=0;
+  const gif=new Image(),poster=document.createElement('canvas');
+  gif.alt='';gif.className=poster.className='fish-stage';
+  gif.hidden=poster.hidden=true;
+  canvas.after(gif,poster);
+  let visible=true,model,key,request,last=null,time=0;
+  let wanted=null,ready=false,retry=0,version=0;
+  function updateArt(){
+    const id=paintingFor(model);
+    if(wanted===id)return;
+    wanted=id;ready=false;retry=0;
+    const v=++version;
+    gif.removeAttribute('src');
+    if(!id)return;
+    Promise.resolve().then(()=>loadArt(id)).then(async src=>{
+      if(version!==v||!frame.isConnected)return;
+      gif.src=src;
+      await gif.decode();
+      if(version!==v)return;
+      poster.width=gif.naturalWidth;poster.height=gif.naturalHeight;
+      poster.getContext('2d').drawImage(gif,0,0);
+      ready=true;sync();
+    }).catch(()=>{
+      if(version!==v)return;
+      wanted=null;retry=Date.now()+60000;
+    });
+  }
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-  if(toggle)try{enabled=localStorage.getItem('fish-stage')!=='comic'}catch{}
+
   function paint(){
     ctx.drawImage(cache,0,0,480,368);
     if(model.cat){
@@ -139,29 +171,24 @@ export function createMotion(picture,toggle){
     request=requestAnimationFrame(tick);
   }
   function sync(){
-    const active=enabled&&!!model&&model.mode!=='away';
+    const active=!!model&&model.style!=='comic'&&model.mode!=='away';
     frame.classList.toggle('fish-live',active);
-    canvas.hidden=!active;
-    if(toggle){
-      toggle.textContent=enabled?'切回漫画':'动态小屋';
-      toggle.hidden=model?.mode==='away';
-    }
-    const play=active&&visible&&!document.hidden&&!reduce.matches&&!model.still;
+    const running=active&&visible&&!document.hidden&&!reduce.matches&&!model.still;
+    canvas.hidden=!active||ready;
+    gif.hidden=!running||!ready;
+    poster.hidden=!active||running||!ready;
+    frame.classList.toggle('painted-scene',active&&ready);
+    const play=running&&!ready;
     if(!play){cancelAnimationFrame(request);request=undefined;last=null}
     else if(request===undefined)request=requestAnimationFrame(tick);
   }
-  if(toggle)toggle.onclick=()=>{
-    enabled=!enabled;
-    try{localStorage.setItem('fish-stage',enabled?'live':'comic')}catch{}
-    sync();
-  };
   document.addEventListener('visibilitychange',sync);
   reduce.addEventListener('change',sync);
   const observer=window.IntersectionObserver&&new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()});
   observer?.observe(frame);
   const cleanup=new MutationObserver(()=>{
     if(frame.isConnected)return;
-    cleanup.disconnect();
+    version++;cleanup.disconnect();
     observer?.disconnect();
     document.removeEventListener('visibilitychange',sync);
     reduce.removeEventListener('change',sync);
@@ -170,9 +197,9 @@ export function createMotion(picture,toggle){
   cleanup.observe(document.body,{childList:true,subtree:true});
   return next=>{
     const id=JSON.stringify(next);
-    if(key===id)return;
+    if(key===id){if(retry&&Date.now()>=retry)updateArt();return;}
     if(model?.mode!==next?.mode)time=0;
-    model=next;key=id;
+    model=next;key=id;updateArt();
     if(model){background(base,model);paint()}
     sync();
   };
