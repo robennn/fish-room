@@ -36,11 +36,38 @@ const skies={
     <path class="trip-star" d="M55 66l4 10 11 4-11 3-4 11-3-11-10-3 10-4Z" fill="#fff4cb"/>`,
 };
 
+// The phone supplies a private blob URL after login. Share a single decode across cards.
+let source=()=>Promise.resolve('/room/travel.png'), sheet;
+export function setScenerySource(loader){source=loader;sheet=null;}
+export function scenery(){
+  return sheet??=source().then(async url=>{
+    const art=new Image();
+    art.src=url;
+    await art.decode();
+    return art;
+  }).catch(()=>{sheet=null;return null;});
+}
+export function illustrate(svg,index,width,height,offset=0){
+  scenery().then(art=>{
+    if(!art)return;
+    const tile=document.createElementNS(svg.namespaceURI,'image');
+    const unit=width/508;
+    tile.setAttribute('href',art.src);
+    tile.setAttribute('width',1536*unit);
+    tile.setAttribute('height',1024*unit);
+    tile.setAttribute('x',-(512*(index%3)+2)*unit);
+    tile.setAttribute('y',(height-width)/2-(512*Math.floor(index/3)+2+offset)*unit);
+    svg.style.overflow='hidden';
+    svg.replaceChildren(tile);
+  });
+}
+
 export function landscape(id) {
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 320 320');
   svg.setAttribute('aria-hidden','true');
   svg.innerHTML=skies[id];
+  illustrate(svg,['shore','grove','peak'].indexOf(id),320,320);
   return svg;
 }
 

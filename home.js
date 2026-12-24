@@ -2,7 +2,7 @@ import { innerView } from './room-inner.js';
 import { renderDecor } from './shop-decor.js';
 import { createShop } from './shop-ui.js';
 import { roomSchedule } from './room-travel.js';
-import { showJourney } from './shop-travel.js';
+import { showJourney,setScenerySource } from './shop-travel.js';
 import { careValues } from './room-values.js';
 
 const url = 'https://injmrbbwmrglqlfttxve.supabase.co', apikey = 'sb_publishable_E14d1NdLTWl9XDgv0YQwPA_4zq06mEC';
@@ -53,6 +53,18 @@ const backdrop=document.createElement('div');
 backdrop.className='journey-layer'; backdrop.hidden=true; backdrop.setAttribute('role','img');
 $('decor').after(backdrop);
 const paintings=new Map();
+async function privateArt(activity){
+  const encoded=await api('/rest/v1/rpc/fish_painting',{activity});
+  if(!session||!encoded)throw Error('missing image');
+  const bytes=Uint8Array.from(atob(encoded),v=>v.charCodeAt(0));
+  if(bytes[0]!==137||String.fromCharCode(...bytes.slice(1,4))!=='PNG')throw Error('invalid image');
+  return new Blob([bytes],{type:'image/png'});
+}
+setScenerySource(async()=>{
+  const url=URL.createObjectURL(await privateArt('travel'));
+  paintings.set('travel',Promise.resolve(url));
+  return url;
+});
 function loadPainting(activity){
   if(!paintings.has(activity)){
     paintings.set(activity,api('/rest/v1/rpc/fish_painting',{activity}).then(encoded=>{
@@ -128,7 +140,8 @@ async function visit(pat = false, order = null) {
     void loadWardrobe().then(loadRooms);
     if (order) return data.status;
     if (!image) {
-      const blob = await api('/storage/v1/object/authenticated/fish-home/room-atlas.png');
+      const blob = await privateArt('atlas').catch(()=>api('/storage/v1/object/authenticated/fish-home/room-atlas.png'));
+      if(!session)return;
       image = URL.createObjectURL(blob);
       $('atlas').src = image; $('atlas').hidden = false; render();
     }

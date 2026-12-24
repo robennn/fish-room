@@ -1,3 +1,4 @@
+import { scenery } from './shop-travel.js';
 import { scenes, stamps, lines, postcard, postLocks, mailView } from './room-post.js';
 
 export function picture(post,width=1440) {
@@ -7,7 +8,7 @@ export function picture(post,width=1440) {
   paper.width=width; paper.height=width*2/3;
   paper.setAttribute('role','img');
   paper.setAttribute('aria-label',post.title+'。'+post.text);
-  const c=paper.getContext('2d');
+  let c=paper.getContext('2d');
   c.scale(width/720,width/720);
   function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h);}
   function disc(x,y,r,color){
@@ -66,6 +67,12 @@ export function picture(post,width=1440) {
     }
   }
   c.restore();
+  // Cache the transparent stamp separately so late art never covers the postmark.
+  const stampLayer=document.createElement('canvas');
+  stampLayer.width=paper.width; stampLayer.height=paper.height;
+  const front=stampLayer.getContext('2d');
+  const background=c;
+  c=front;c.scale(width/720,width/720);
   c.save(); c.translate(624,91); c.rotate(.105);
   box(-47,-55,94,110,cream);
   box(-41,-49,82,98,['#9bcee2','#ffd58a','#f5bbb2','#c8bce8','#6b679c','#efc49e'][stamp]);
@@ -89,6 +96,13 @@ export function picture(post,width=1440) {
   label(post.text,34,426,'bold 26px serif',ink);
   label('NO. '+post.id.slice(5),594,371,'16px monospace','#955849');
   box(34,448,652,1,'#d1bca1');
+  background.drawImage(stampLayer,0,0,720,480);
+  paper.ready=scenery().then(art=>{
+    if(!art)return;
+    const tile=[4,0,1,2][scene];
+    background.drawImage(art,512*(tile%3)+2,512*Math.floor(tile/3)+140,508,233,16,16,688,316);
+    background.drawImage(stampLayer,0,0,720,480);
+  });
   return paper;
 }
 
@@ -96,7 +110,7 @@ function button(text,onclick){
   const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=onclick;return b;
 }
 export function downloadButton(post){
-  return button('下载 PNG',()=>{
+  return button('下载 PNG',async()=>{
     const dialog=document.createElement('dialog');
     dialog.className='post-export';
     const image=document.createElement('img'), save=document.createElement('a');
@@ -109,7 +123,10 @@ export function downloadButton(post){
     document.body.append(dialog);
     dialog.onclose=()=>{if(image.src) URL.revokeObjectURL(image.src);dialog.remove();};
     dialog.showModal();
-    picture(post).toBlob(blob=>{
+    const card=picture(post);
+    await card.ready;
+    if(!dialog.open)return;
+    card.toBlob(blob=>{
       if(!dialog.open)return;
       if(!blob){hint.textContent='生成失败，请重试。';return;}
       save.href=image.src=URL.createObjectURL(blob);

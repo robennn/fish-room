@@ -1,3 +1,4 @@
+import { illustrate } from './shop-travel.js';
 import { interests, studioView, workPage, stamp } from './room-studio.js';
 
 const palettes=[
@@ -32,6 +33,7 @@ function painting(page){
     <g transform="translate(${x} 120)" fill="${ink}">${subjects[page.shape]}</g>
     ${repeat(4,()=>'<path d="M'+(122+rand(66))+' '+(24+rand(44))+'q5-2 9 4 3-6 9-7" stroke="'+ink+'" stroke-width="1.4" fill="none"/>')}
     <rect x="3" y="3" width="354" height="204" stroke="#fff9e8" stroke-width="6" fill="none"/>`;
+  illustrate(svg,3+page.shape,360,210,rand(65)-32);
   return svg;
 }
 function listen(button,notes){

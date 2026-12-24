@@ -102,7 +102,7 @@ export function createShop(root, submit, picture, loadArt=id=>'/room/'+id+'.gif'
   const climate=el('div','room-climate'), weather=el('span',''), motion=el('button','');
   const style=el('select','fish-style'), renderMotion=createMotion(picture,loadArt);
   style.setAttribute('aria-label','小屋画风');
-  for(const [id,label] of [['watercolor','水彩动图'],['live','Q 版换装'],['comic','原版漫画']])style.add(new Option(label,id));
+  for(const [id,label] of [['watercolor','日漫动图'],['live','Q 版换装'],['comic','日漫插画']])style.add(new Option(label,id));
   try{
     const saved=localStorage.getItem('fish-stage');
     if(saved==='comic'||saved==='chibi')style.value=saved==='comic'?'comic':'live';
@@ -133,7 +133,7 @@ export function createShop(root, submit, picture, loadArt=id=>'/room/'+id+'.gif'
   try { still=localStorage.getItem(pref)==='1'; } catch {}
   function applyMotion(){
     document.documentElement.classList.toggle('room-still',still);
-    hint.textContent=style.value==='watercolor'?'9 种水彩日常使用固定穿搭，其余活动沿用 Q 版。展开动作预览即可查看。':'';
+    hint.textContent=style.value==='watercolor'?'9 种日漫日常使用固定穿搭，其余活动沿用 Q 版。展开动作预览即可查看。':'';
     if(model)renderMotion({...model,still});
     sample();
     motion.textContent=still?'开启动效':'暂停动效';
