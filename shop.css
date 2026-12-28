@@ -183,7 +183,7 @@
 .journey-layer circle:nth-child(6n){animation-delay:-2s}
 @keyframes trip-sail{from{transform:translate(-6px,2px) rotate(-3deg)}to{transform:translate(8px,-2px) rotate(3deg)}}
 @keyframes trip-glow{from{transform:translate(-4px,4px);opacity:.35}to{transform:translate(6px,-10px);opacity:1}}
-.room-still :is(.room-decor,.kitten,.journey-layer) *{animation-play-state:paused!important}
+:is(.room-decor,.kitten,.journey-layer,.journey-scenery,.festoon) *{animation:none!important}
 .room-decor:has(+.journey-layer:not([hidden])){visibility:hidden}
 .room-decor:has(+.journey-layer:not([hidden])) *{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){
@@ -451,7 +451,6 @@ body.treasure-view .stats{display:none}
 .festoon span:before{content:'';position:absolute;height:var(--drop);bottom:100%;width:1px;background:var(--ink)}
 .festoon span:nth-child(even){background:var(--paper);color:var(--ink);animation-delay:-2s}
 @keyframes season-sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
-.room-still .festoon span{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.festoon span{animation:none}}
 .shell-tabs:has(.festival-tab) .festival-tab{grid-column:1/-1;white-space:normal;background:#f6e5ce;color:#78472f}
 .shell-tabs .festival-tab[aria-pressed=true]{background:#894433;color:white}
@@ -514,22 +513,7 @@ body.treasure-view .stats{display:none}
 .shell-shop .growth-header button{background:#385a44;color:white}
 
 /* The caption stays below the animated stage, even with large system fonts. */
-.fish-stage{display:none}
-.fish-live:is(.scene,.room-scene-frame){aspect-ratio:auto;background:#fffaf1}
-.fish-live > :is(#atlas,.room-picture,.space-live,.room-decor){display:none!important}
-.fish-live > .fish-stage:not([hidden]){display:block;width:100%;height:auto;pointer-events:none}
-.fish-live > :is(.room-speech,.caption){position:relative;inset:auto;border-radius:0;box-shadow:none;display:flow-root}
 .room-climate{gap:6px;flex-wrap:wrap}
-
-.fish-demo{margin:10px 0;color:#506f79;font-size:12px}
-.fish-demo summary{cursor:pointer}
-.fish-demo select{margin:10px 10px 10px 0;padding:5px 10px;border-radius:10px;border:1px solid #a9c9cb;color:inherit;background:#fff}
-.fish-demo .fish-stage{border-radius:15px}
-.fish-style{margin-left:auto;min-height:32px;padding:4px 8px;border:1px solid #cededb;border-radius:12px;background:#fffaf3;color:#466672;font-size:12px}
-.fish-hint:not(:empty){color:#617b82;font-size:12px;line-height:1.6;margin:7px 0}
-.painted-scene>.festoon{display:none}
-.fish-live>.fish-stage[hidden]{display:none!important}
-
 .story-panel{grid-column:1/-1;min-width:0;padding:16px;background:#fffdf7;border:1px solid #e9ded0;border-radius:14px;color:#415d70;line-height:1.65;font-size:13px}
 .story-panel>strong{display:block;font:600 20px/1.6 serif;margin:3px 0 14px}
 .story-panel small{display:block;color:#776f68;font-size:11px}

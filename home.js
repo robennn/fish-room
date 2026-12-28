@@ -52,7 +52,7 @@ for (const [key,label] of Object.entries(fields)) {
 const backdrop=document.createElement('div');
 backdrop.className='journey-layer'; backdrop.hidden=true; backdrop.setAttribute('role','img');
 $('decor').after(backdrop);
-const paintings=new Map();
+let sceneryUrl;
 async function privateArt(activity){
   const encoded=await api('/rest/v1/rpc/fish_painting',{activity});
   if(!session||!encoded)throw Error('missing image');
@@ -61,22 +61,10 @@ async function privateArt(activity){
   return new Blob([bytes],{type:'image/png'});
 }
 setScenerySource(async()=>{
-  const url=URL.createObjectURL(await privateArt('travel'));
-  paintings.set('travel',Promise.resolve(url));
-  return url;
+  sceneryUrl=URL.createObjectURL(await privateArt('travel'));
+  return sceneryUrl;
 });
-function loadPainting(activity){
-  if(!paintings.has(activity)){
-    paintings.set(activity,api('/rest/v1/rpc/fish_painting',{activity}).then(encoded=>{
-      if(!session||!encoded)throw Error('missing painting');
-      const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
-      if(String.fromCharCode(...bytes.slice(0,3))!=='GIF')throw Error('invalid painting');
-      return URL.createObjectURL(new Blob([bytes],{type:'image/gif'}));
-    }).catch(err=>{paintings.delete(activity);throw err}));
-  }
-  return paintings.get(activity);
-}
-const showShop = createShop($('shop'),order=>visit(false,order),$('atlas'),loadPainting);
+const showShop = createShop($('shop'),order=>visit(false,order),$('atlas'));
 function render() {
   const at = Date.now()+offset;
   const stats = careValues({bond:data.local+data.remote,chat:data.chat,pat:data.pat,gifts:data.shop?.gifts},at);
@@ -90,7 +78,7 @@ function render() {
   const traveling = current.id==='travel';
   const index = scenes.indexOf(task ? task[0] : current.scene);
   $('atlas').style.transform = 'translate(' + (-index%3*100/3) + '%, ' + (-Math.floor(index/3)*50) + '%)';
-  showShop(data.shop,scenes[index],at,{},wardrobe,task?null:current.space,rooms,traveling||!task?current:{id:data.live});
+  showShop(data.shop,scenes[index],at,{},wardrobe,task?null:current.space,rooms);
   renderDecor($('decor'),scenes[index],data.shop?.decor,data.shop?.garden,at,data.shop?.cat);
   $('clock').textContent = clock(at);
   $('origin').textContent = traveling ? '虚拟出游' : task ? '实时活动' : current.autonomous ? '自己选的' : '小屋日常';
@@ -167,8 +155,7 @@ $('pat').onclick = ()=>visit(true);
 $('exit').onclick = async () => {
   clearInterval(timer);
   $('home').hidden = true;
-  for(const pending of paintings.values())pending.then(url=>URL.revokeObjectURL(url),()=>{});
-  paintings.clear();
+  if(sceneryUrl)URL.revokeObjectURL(sceneryUrl);
   if(rooms)URL.revokeObjectURL(rooms);
   if(wardrobe)URL.revokeObjectURL(wardrobe);
   if (image) URL.revokeObjectURL(image);
