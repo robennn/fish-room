@@ -529,3 +529,18 @@ body.treasure-view .stats{display:none}
 .fish-hint:not(:empty){color:#617b82;font-size:12px;line-height:1.6;margin:7px 0}
 .painted-scene>.festoon{display:none}
 .fish-live>.fish-stage[hidden]{display:none!important}
+
+.story-panel{grid-column:1/-1;min-width:0;padding:16px;background:#fffdf7;border:1px solid #e9ded0;border-radius:14px;color:#415d70;line-height:1.65;font-size:13px}
+.story-panel>strong{display:block;font:600 20px/1.6 serif;margin:3px 0 14px}
+.story-panel small{display:block;color:#776f68;font-size:11px}
+.story-panel ol{list-style:none;padding:0 0 0 6px;margin:0}
+.story-panel li{position:relative;border-left:1px solid #c7d8dd;padding:0 0 15px 16px}
+.story-panel li:before{content:'';position:absolute;border-radius:50%;left:-5px;top:6px;width:9px;height:9px;background:#96b9be}
+.story-panel li.current:before{background:#ca7759;box-shadow:0 0 0 4px #fbe7d6}
+.story-panel time{font-variant-numeric:tabular-nums;margin-right:12px;font-size:12px}
+.story-panel .later{color:#78848c}
+.story-panel p{margin:4px 0 8px;font-size:13px;line-height:1.7}
+.story-panel button{border:1px solid #afcaca;border-radius:10px;padding:7px 13px;margin:8px 6px 6px 0;background:#e4f1ef;color:#34585b;font-size:12px}
+.story-panel .current button{background:#376674;color:white;border-color:#376674}
+.story-panel details{border-top:1px dashed #d3dfdb;margin-top:12px;padding-top:12px}
+.story-panel summary{cursor:pointer}

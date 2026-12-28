@@ -9,7 +9,7 @@ export function action(current={},scene){
   if(id==='lane-walk')return 'walk';
   if(id==='stretch')return 'stretch';
   if(['little-doodle','sketch-corner','studio-0'].includes(id))return 'paint';
-  if(id==='studio-3')return 'mix';
+  if(id==='studio-3'||id==='bake')return 'mix';
   if(['breakfast','lunch','dinner'].includes(id))return 'meal';
   if(['quiet-music','tap-rhythm'].includes(id))return 'listen';
   if(['sort-bookmarks','tidy-desk','fold-paper'].includes(id))return 'tidy';

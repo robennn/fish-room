@@ -1,3 +1,4 @@
+import { storySlot } from './room-story.js';
 import { companySlot } from './room-company.js';
 import { inSpace } from './room-spaces.js';
 import { roomRoutine, freeTime, roomSky } from './room-routine.js';
@@ -71,7 +72,7 @@ export function travelView(journey,at) {
 }
 
 export function roomSchedule(journey,at,life) {
-  const home=t=>inSpace(freeTime(roomRoutine(t,true),life),life?.bond,roomSky(t).rain);
+  const home=t=>storySlot(inSpace(freeTime(roomRoutine(t,true),life),life?.bond,roomSky(t).rain),life,t);
   const plan=t=>{
     const next=[];
     for(let i=0;i<3;i++) { const item=home(t); next.push(item); t=item.until; }
