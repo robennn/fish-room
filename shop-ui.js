@@ -227,7 +227,8 @@ export function createShop(root, submit, picture, loadArt=id=>'/room/'+id+'.gif'
       else if(action==='cook') feedback.textContent='点心做好啦，食谱已更新。';
       else if(action==='starlight') feedback.textContent='星图已收录，贝壳 +2，亲密度 +1。';
       else if(action==='allowance') feedback.textContent='已把 '+item+' 枚贝壳放进她的小钱包。';
-      else if(action==='accompany') feedback.textContent='开始啦，我会安静陪着你。';
+      else if(action==='pair_pick') feedback.textContent='选好啦，看看接下来会发生什么。';
+      else if(action==='accompany') feedback.textContent='开始啦，计时中随时可以结束。';
       else if(action==='end_company') feedback.textContent='今天先到这里，实际陪伴时间已记下。';
       else if(action==='seal') feedback.textContent='明信片已经封好啦。';
       else if(action==='unseal') feedback.textContent='已拆开，回信留在信箱里。';
@@ -279,7 +280,7 @@ export function createShop(root, submit, picture, loadArt=id=>'/room/'+id+'.gif'
     const packageInfo=parcel(state,now);
     surpriseTab.textContent=packageInfo?.ready?'🎁 有礼物可拆':packageInfo?'她的惊喜 · 有线索':'她的惊喜';
     awardTab.textContent='✦ 小屋成就馆　'+badges.total+' / 36';
-    companyTab.textContent=run?'陪伴中 · '+Math.ceil((run.due-now)/60000)+' 分钟':'陪伴模式';
+    companyTab.textContent=run?(run.pair?'一起'+run.user:'陪伴中')+' · '+Math.ceil((run.due-now)/60000)+' 分钟':'陪伴模式 · 双人互动';
     const look=outfit(state,now),nextKey=look.code+'|'+atlas;
     if(nextKey!==lookKey){todayLook(wear,look,atlas);lookKey=nextKey;}
     if(fitting.mode===look.mode)delete fitting.mode;
@@ -361,7 +362,7 @@ export function createShop(root, submit, picture, loadArt=id=>'/room/'+id+'.gif'
     }
   }
   return (stateValue,currentScene,at=Date.now(),localNotes={},wardrobeSrc='/room/wardrobe.png',space,src='/room/rooms.png',current={})=>{
-    model=stateValue?{style:style.value,activity:current.activityId||current.id,mode:action(current,currentScene),look:outfit(stateValue,at),space,
+    model=stateValue?{film:current.activityId==='movie'?stateValue.relationship?.company?.run?.picks:undefined,style:style.value,activity:current.activityId||current.id,mode:action(current,currentScene),look:outfit(stateValue,at),space,
       sky:roomSky(at),decor:stateValue.decor||{},cat:!!stateValue.cat?.name}:null;
     renderMotion(model&&{...model,still});
     sample();

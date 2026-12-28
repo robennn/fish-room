@@ -1,7 +1,9 @@
+import {pairs,pairView} from './room-pair.js';
 const DAY=86400000, ZONE=28800000;
 const date=t=>new Date(t+ZONE).toISOString().slice(0,10);
 export const clock=t=>new Date(t+ZONE).toISOString().slice(11,16);
 export const modes={
+  ...Object.fromEntries(Object.entries(pairs).map(([id,p])=>[id,[p.name,p.minutes]])),
   work:['工作',30],study:['学习',25],extra:['加班',30],
   nap:['午睡',20],rain:['听雨',15],tea:['喝下午茶',15],idle:['摸鱼',10],
 };
@@ -23,6 +25,8 @@ export function duration(ms){
 }
 export function companyInfo(run){
   if(!run || !Object.hasOwn(modes,run.mode) || !Number.isSafeInteger(run.at) || !(run.due>run.at))return null;
+  const pair=pairView(run);
+  if(pair)return {...run,pair,scene:pair.scene,activity:pair.name,user:pair.name,result:pair.result};
   const [scene,activity,result]=rest[run.mode]||focus[Math.floor(run.at/60000)%3];
   return {...run,scene,activity,result,user:modes[run.mode][0]};
 }
@@ -33,13 +37,15 @@ export function activeCompany(shop,now){
 export function companySlot(shop,now){
   const r=activeCompany(shop,now);
   if(!r)return null;
-  return {id:'accompany',activityId:r.mode,task:r.activity,since:r.at,until:r.due,scene:r.scene,kind:'virtual',
-    title:'陪你'+r.user+' · 我在'+r.activity,description:'安静陪到 '+clock(r.due)+'，还有 '+Math.ceil((r.due-now)/60000)+' 分钟。',
+  return {id:'accompany',space:r.mode==='cook'&&shop.bond>=80?'kitchen':undefined,activityId:r.mode,task:r.activity,since:r.at,until:r.due,scene:r.scene,kind:'virtual',
+    title:r.pair?'一起'+r.user:'陪你'+r.user+' · 我在'+r.activity,
+    description:r.pair?r.pair.line+' · '+clock(r.due)+' 结束':'安静陪到 '+clock(r.due)+'，还有 '+Math.ceil((r.due-now)/60000)+' 分钟。',
     pause:'计时还在继续，我听着呢。'};
 }
 export function companyEnd(r){
   const period=duration(r.ended-r.at).trim();
   if(r.early)return '好，今天先到这里。这次一起待了'+period+'，已经记进陪伴日历啦。';
+  if(r.pair)return '一起'+r.user+'的'+period+'结束啦。'+r.result;
   return '这次陪你'+r.user+'了'+period+'。'+r.result+(rest[r.mode]?'现在感觉怎么样？':'你那边进展怎么样呀？');
 }
 export function weekView(company,now,offset=0){
@@ -57,6 +63,7 @@ export function weekView(company,now,offset=0){
 }
 export function companyPrompt(shop,now){
   const r=activeCompany(shop,now);
+  if(r?.pair)return '小屋虚拟双人互动：一起'+r.user+'，'+clock(r.due)+' 结束。'+r.pair.trail+' '+r.pair.prompt+'仅问起时回应，不擅自替他选，不声称现实活动。';
   if(r)return '陪伴计时中：他选了'+r.user+'，你在'+r.activity+'，北京时间'+clock(r.due)+'结束。安静陪伴，除非他问起不催进度，不声称任务完成。';
   const last=companyInfo(shop?.relationship?.company?.last);
   return last && now>=last.ended && now-last.ended<DAY?

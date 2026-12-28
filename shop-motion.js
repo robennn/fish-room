@@ -2,6 +2,11 @@ import {brushes,character} from './shop-character.js';
 
 export function action(current={},scene){
   const id=current.activityId||current.id||'';
+  if(current.id==='accompany'){
+    if(id==='walk')return 'walk';
+    if(id==='cook')return 'mix';
+    if(id==='movie')return 'movie';
+  }
   if(current.id==='travel')return 'away';
   if(['nap','sleep'].includes(id))return 'sleep';
   if(['water-pot','yard-flowers'].includes(id))return 'water';
@@ -112,7 +117,7 @@ export function paintingFor(model){
     const {mode,activity}=model;
     if(mode==='type'&&activity==='chat')return 'reply';
     if(mode==='write'&&['diary','little-note','wish-note','work','study','extra'].includes(activity))return 'write';
-    if(mode==='read'&&['read-book','read-comic','reread-page','studio-1','work','study','extra'].includes(activity))return 'read';
+    if(mode==='read'&&['book','read-book','read-comic','reread-page','studio-1','work','study','extra'].includes(activity))return 'read';
     if(mode==='paint'||mode==='listen')return mode;
   }
   const space={tea:'balcony',meal:'kitchen',water:'yard',sleep:'bedroom'}[model.mode];
@@ -166,6 +171,25 @@ export function createMotion(picture,loadArt){
         b.path('M-21 -27 L-18 -52 -6 -43 H6 L18 -52 21 -27 Q3 -6 -21 -27','#ffd89f');
         for(const x of [-9,9])b.oval(x,-32,2,3,b.ink);
         b.path('M15 -6 Q42 -2 33 '+(-24+6*sin(time*2)),null,'#e68e51',7);
+      });
+    }
+    if(model.mode==='movie'){
+      b.rect(0,0,480,368,'#171a4977',0);
+      b.group(353,115,0,()=>{
+        const cat=model.film?.startsWith('b'), dusk=model.film?.endsWith('a');
+        b.rect(-4,-4,124,86,'#272640',7);
+        b.rect(0,0,116,78,b.fade(0,78,'#303561',dusk?'#ffad78':'#928de2'));
+        for(let j=0;j<10;j++)b.star(8+j*11,9+j*17%32,2+sin(time*2+j));
+        if(cat){
+          b.path('M32 62L31 26L48 39Q58 35 68 39L85 26L84 62Q60 85 32 62','#574158');
+          for(const x of [47,69])b.oval(x,52,3,4+3*sin(time*2),'#ffda80');
+          b.oval(58,59,3,2,'#ffbda4');
+        }else{
+          for(let j=0;j<6;j++)b.oval(14+j*17+3*sin(time+j),63+j%2*5,15,8,'#edeaff');
+          b.rect(16,36,84,25,'#d67e63',6,b.ink);
+          for(let j=0;j<5;j++)b.rect(21+16*j,41,10,11,'#ffe59a',2);
+          for(const x of [31,85])b.oval(x,61,6,6,b.ink);
+        }
       });
     }
     character(b,model.mode,model.look,time);

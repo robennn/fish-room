@@ -1,3 +1,4 @@
+import {pairs} from './room-pair.js';
 import {modes,activeCompany,companyInfo,clock,companyEnd,duration,weekView} from './room-company.js';
 
 function node(tag,cls,text=''){
@@ -60,13 +61,24 @@ export function drawCompany(grid,shop,now,act,view){
   const title=node('strong','pair-title',r?'陪伴进行中':'一起待一会儿');
   panel.append(title);
   if(r){
-    panel.append(node('p','','你在'+r.user+'　·　她在'+r.activity+'　·　'+clock(r.due)+' 结束'));
+    if(r.pair){
+      const box=node('div','pair-note');
+      box.append(node('strong','','一起'+r.user+' · '+clock(r.due)+' 结束'));
+      if(r.pair.trail)box.append(node('small','',r.pair.trail));
+      box.append(node('p','',r.pair.line));
+      const choices=node('div','pair-picks');
+      r.pair.options.forEach((opt,i)=>choices.append(button(opt,()=>act('pair_pick',r.at+':'+r.pair.step+(i?'b':'a')))));
+      if(choices.children.length)box.append(choices);
+      else box.append(node('small','','结局已揭晓，计时结束后会收进双人回忆。'));
+      panel.append(box);
+    }else panel.append(node('p','','你在'+r.user+'　·　她在'+r.activity+'　·　'+clock(r.due)+' 结束'));
     clockFace(panel,r,now);
     panel.append(button('提前结束',()=>act('end_company',String(r.at))));
   } else if(data.run) panel.append(node('p','','正在等待计时同步…'));
   else {
     const picks=node('div','pair-picks');
-    for(const [id,[name,min]] of Object.entries(modes)) picks.append(button(name,()=>{
+    const interactive=node('div','pair-picks');
+    for(const [id,[name,min]] of Object.entries(modes)) (Object.hasOwn(pairs,id)?interactive:picks).append(button(name,()=>{
       view.mode=id;view.minutes=min;show();
     },view.mode===id));
     const times=node('div','pair-picks');
@@ -76,13 +88,29 @@ export function drawCompany(grid,shop,now,act,view){
     const start=button('一起'+modes[view.mode][0]+' '+view.minutes+' 分钟',()=>act('accompany',view.mode+':'+view.minutes));
     start.className='pair-start';
     if(shop.journey?.trip?.back>now){start.disabled=true;start.textContent='等她旅行回来再开始';}
-    panel.append(picks,times,start);
+    panel.append(node('strong','','双人互动'),interactive);
+    if(Object.hasOwn(pairs,view.mode))panel.append(node('div','pair-note',pairs[view.mode].opening+' 选两次，看看会发生什么。'));
+    panel.append(node('strong','','安静陪伴'),picks,node('small','','时长'),times,start);
   }
   panel.append(node('small','','计时中暂停主动闲聊。自然结束后在线时可收到 QQ 回应，安静时段跳过。'));
   if(last){
     const note=node('div','pair-note');
-    note.append(node('strong','','上次 · '+last.user+' / 她在'+last.activity),node('p','',companyEnd(last)));
+    note.append(node('strong','',last.pair?'上次 · 一起'+last.user:'上次 · '+last.user+' / 她在'+last.activity),node('p','',companyEnd(last)));
     panel.append(note);
+  }
+  if(data.pairs?.length){
+    const history=node('details','pair-note');
+    history.open=!!view.history;
+    history.ontoggle=()=>{if(history.isConnected)view.history=history.open;};
+    history.append(node('summary','','双人回忆 · 最近 '+data.pairs.length+' 次'));
+    for(const row of data.pairs){
+      const run=companyInfo(row);
+      if(!run?.pair)continue;
+      const date=new Date(run.ended+28800000).toISOString().slice(5,10);
+      history.append(node('strong','',date+' '+clock(run.ended)+'　一起'+run.user),
+        node('p','',[run.pair.trail,run.early?'提前结束 · '+duration(run.ended-run.at):run.result].filter(Boolean).join('　')));
+    }
+    panel.append(history);
   }
   const week=weekView(data,now,view.offset);
   const nav=node('div','pair-nav');
