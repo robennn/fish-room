@@ -1,3 +1,4 @@
+import {setTownSource} from './shop-town.js';
 import { innerView } from './room-inner.js';
 import { renderDecor } from './shop-decor.js';
 import { createShop } from './shop-ui.js';
@@ -53,6 +54,11 @@ const backdrop=document.createElement('div');
 backdrop.className='journey-layer'; backdrop.hidden=true; backdrop.setAttribute('role','img');
 $('decor').after(backdrop);
 let sceneryUrl;
+const townArt=new Map();
+setTownSource(id=>{
+  if(!townArt.has(id))townArt.set(id,privateArt(id).then(blob=>URL.createObjectURL(blob)).catch(e=>{townArt.delete(id);throw e;}));
+  return townArt.get(id);
+});
 async function privateArt(activity){
   const encoded=await api('/rest/v1/rpc/fish_painting',{activity});
   if(!session||!encoded)throw Error('missing image');
@@ -155,6 +161,8 @@ $('pat').onclick = ()=>visit(true);
 $('exit').onclick = async () => {
   clearInterval(timer);
   $('home').hidden = true;
+  for(const art of townArt.values())art.then(url=>URL.revokeObjectURL(url)).catch(()=>{});
+  townArt.clear();
   if(sceneryUrl)URL.revokeObjectURL(sceneryUrl);
   if(rooms)URL.revokeObjectURL(rooms);
   if(wardrobe)URL.revokeObjectURL(wardrobe);

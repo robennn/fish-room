@@ -1,3 +1,4 @@
+import {townSlot} from './room-town.js';
 import { storySlot } from './room-story.js';
 import { companySlot } from './room-company.js';
 import { inSpace } from './room-spaces.js';
@@ -93,7 +94,7 @@ export function roomSchedule(journey,at,life) {
     return next;
   };
   const travel=travelView(journey,at);
-  if(!travel.away) { const routine=companySlot(life,at)||home(at); return {routine,upcoming:plan(routine.until)}; }
+  if(!travel.away) { const routine=companySlot(life,at)||townSlot(life,at)||home(at); return {routine,upcoming:plan(routine.until)}; }
   const {trip,route,description}=travel;
   const routine={id:'travel',activityId:trip.id,scene:'chat',kind:'virtual',
     title:'在'+route.name+'探索',description,pause:'在路上停下脚步，看看你的消息。',

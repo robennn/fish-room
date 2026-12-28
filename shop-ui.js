@@ -31,6 +31,8 @@ import { drawAlbum } from './shop-album.js';
 import { drawBond } from './shop-bond.js';
 import { catPanel } from './shop-cat.js';
 import { catView } from './room-values.js';
+import {drawTown,residentBook,townLayer} from './shop-town.js';
+import {whereabouts,townErrors} from './room-town.js';
 import { drawTravel } from './shop-travel.js';
 import { drawGarden } from './shop-garden.js';
 import { miniature, renderDecor } from './shop-decor.js';
@@ -38,7 +40,7 @@ import { items, decorCatalog, placedDecor } from './room-values.js';
 
 const labels = {energy:'精力',fullness:'饱腹',hygiene:'清洁',inspiration:'灵感',mood:'心情'};
 const catalog = {tea:['🧋',6],cake:['🍰',8],soap:['🫧',8],pencils:['🖍️',12],flowers:['💐',12],whale:['🐳',24]};
-const errors = { cafe_short:'店金不足，等下场结算后再升级吧。',cafe_max:'已升到最高级啦。',out_of_season:'这期故事已经结束，已更新日历。',recorded:'已经选过啦，纪念卡收好了。',running:'已经在陪伴中，请先结束这次陪伴。', finished:'这次陪伴已结束，请查看日历。', sealed:'已经有一封信在等你了。',written:'这张卡已经写过回信啦。',too_soon:'还没到拆信时间哦。', tasted:'这道点心已收录啦。', old_menu:'菜单已换新，请刷新再试。', lit:'今天的星图已经收录，奖励只领一次哦。', wrong_sky:'星图已变化，请刷新再试。', paid:'今天已经给过零花钱了。', bad_date:'请选择 1900 年起至今天的有效日期。', bond_locked:'亲密度还没达到这一章。', together_done:'今天已经约会过啦，明天再来吧。', bad_name:'请用 1～8 个汉字、字母或数字取名。', no_cat:'请先给小猫取名。', cat_rest:'让小猫歇一会儿吧。', early:'还没到奇遇地点。', home:'已经到家啦，可以打开行囊了。', pending:'先陪她走完这一趟，回来打开行囊吧。', limit:'今天的两趟旅行都出发了，明天再来吧。', away:'还在路上，等她回来再打开吧。', occupied:'已有一盆花在生长。', watered:'这盆花已经帮忙浇过了。', bloomed:'花已经开啦。', growing:'还没到开花的时候。', owned:'这件家具已经有了。', locked:'还没解锁这件摆设。', busy:'小屋正在同步，稍后再试。', stale:'背包刚有变化，已更新，请重新选择。', claimed:'今天已经领过了。', poor:'贝壳不够啦。', empty:'背包里没有这件礼物。', full:'这件礼物已经有 99 件啦。' };
+const errors = { ...townErrors, cafe_short:'店金不足，等下场结算后再升级吧。',cafe_max:'已升到最高级啦。',out_of_season:'这期故事已经结束，已更新日历。',recorded:'已经选过啦，纪念卡收好了。',running:'已经在陪伴中，请先结束这次陪伴。', finished:'这次陪伴已结束，请查看日历。', sealed:'已经有一封信在等你了。',written:'这张卡已经写过回信啦。',too_soon:'还没到拆信时间哦。', tasted:'这道点心已收录啦。', old_menu:'菜单已换新，请刷新再试。', lit:'今天的星图已经收录，奖励只领一次哦。', wrong_sky:'星图已变化，请刷新再试。', paid:'今天已经给过零花钱了。', bad_date:'请选择 1900 年起至今天的有效日期。', bond_locked:'亲密度还没达到这一章。', together_done:'今天已经约会过啦，明天再来吧。', bad_name:'请用 1～8 个汉字、字母或数字取名。', no_cat:'请先给小猫取名。', cat_rest:'让小猫歇一会儿吧。', early:'还没到奇遇地点。', home:'已经到家啦，可以打开行囊了。', pending:'先陪她走完这一趟，回来打开行囊吧。', limit:'今天的两趟旅行都出发了，明天再来吧。', away:'还在路上，等她回来再打开吧。', occupied:'已有一盆花在生长。', watered:'这盆花已经帮忙浇过了。', bloomed:'花已经开啦。', growing:'还没到开花的时候。', owned:'这件家具已经有了。', locked:'还没解锁这件摆设。', busy:'小屋正在同步，稍后再试。', stale:'背包刚有变化，已更新，请重新选择。', claimed:'今天已经领过了。', poor:'贝壳不够啦。', empty:'背包里没有这件礼物。', full:'这件礼物已经有 99 件啦。' };
 function el(tag, cls, text='') {
   const node=document.createElement(tag);
   node.className=cls; node.textContent=text;
@@ -50,7 +52,7 @@ export function createShop(root, submit, picture) {
   const top=el('div','shell-top'), wallet=el('strong',''), claim=el('button','shell-claim');
   const tabs=el('div','home-menu'), store=el('button','','礼物商店'), pack=el('button','');
   let now;
-  const radio=radioPanel();
+  const radio=radioPanel(),showTown=townLayer(picture);
   let notes={};
   const storyTab=el('button','story-tab','今日故事');
   storyTab.onclick=()=>switchTab('story');
@@ -91,6 +93,8 @@ export function createShop(root, submit, picture) {
   bondTab.onclick=()=>switchTab('bond');
   const catTab=el('button','','一起养猫'), draft={};
   catTab.onclick=()=>switchTab('cat');
+  const townTab=el('button','','潮汐小镇'),townView={},position=el('button','town-pin');
+  townTab.onclick=position.onclick=()=>switchTab('town');
   const travelTab=el('button','','外出探索');
   const gardenTab=el('button','','小花园');
   const decorate=el('button','','布置小屋');
@@ -109,13 +113,13 @@ export function createShop(root, submit, picture) {
   const forecast=el('details','room-forecast'),detail=el('div','weather-detail');
   let activityTitle='';
   forecast.append(weather,detail);
-  climate.append(forecast);
+  climate.append(forecast,position);
   const lights=el('div','pair-lights','✧ ︶ ☆ ︶ ✧ ︶ ☾ ︶ ✧ ︶ ☆ ︶ ✧');
   lights.setAttribute('aria-label','陪伴三十小时 · 窗边星灯');
   const log=el('button','','生活记录'),logView={};
   log.onclick=()=>switchTab('log');
   const menu=navigation(tabs,{log,store,story:storyTab,bag:pack,decor:decorate,garden:gardenTab,
-    travel:travelTab,cat:catTab,bond:bondTab,album:albumTab,studio:studioTab,stars:starTab,kitchen:kitchenTab,
+    town:townTab,travel:travelTab,cat:catTab,bond:bondTab,album:albumTab,studio:studioTab,stars:starTab,kitchen:kitchenTab,
     post:postTab,mail:mailTab,company:companyTab,music:musicTab,awards:awardTab,surprises:surpriseTab,
     wardrobe:wardrobeTab,festival:festivalTab,cafe:cafeTab,map:mapTab,growth:growthTab},switchTab);
   const quickStore=el('button','quick-store','礼物商店');
@@ -183,6 +187,7 @@ export function createShop(root, submit, picture) {
         delete draft.value;
         feedback.textContent=action==='adopt'?item+'，欢迎回家！':'以后就叫你'+item+'啦。';
       }
+      else if(action==='town')feedback.textContent=({pause:'已暂停自主外出。',resume:'已恢复自主外出。',home:'已经回家啦。'})[item]||'出发啦，逛二十分钟。';
       else if(action==='growth')feedback.textContent=item==='off'?'已关闭偏好对聊天和日常的影响。':'已恢复偏好影响。';
       else if(action==='cafe'){
         feedback.textContent=({rest:'门牌已经翻到休息中。',resume:'重新开门啦！',upgrade:'升级完成，下一场开始生效。'})[item]||
@@ -243,7 +248,9 @@ export function createShop(root, submit, picture) {
     const bag=tab==='bag';
     const trip=state.journey?.trip;
     const cat=tab==='cat' ? catView(state.cat,now) : null;
-    const timeKey=(tab==='kitchen'||tab==='stars'||tab==='bond'||tab==='album'||tab==='studio')?Math.floor((now+28800000)/86400000):tab==='cat' ? cat : tab==='travel' ? [Math.floor(now/30000),trip && now>=trip.back,trip && now>=trip.at+(trip.back-trip.at)/3] : tab==='garden'&&state.garden?.pot ? [Math.floor(now/60000),now>=state.garden.pot.ready] : null;
+    showTown(state,now);
+    position.textContent='⌖ '+whereabouts(state,now).name;
+    const timeKey=tab==='town'?Math.floor(now/60000):(tab==='kitchen'||tab==='stars'||tab==='bond'||tab==='album'||tab==='studio')?Math.floor((now+28800000)/86400000):tab==='cat' ? cat : tab==='travel' ? [Math.floor(now/30000),trip && now>=trip.back,trip && now>=trip.at+(trip.back-trip.at)/3] : tab==='garden'&&state.garden?.pot ? [Math.floor(now/60000),now>=state.garden.pot.ready] : null;
     const ready=mailView(state,now).pending?.ready;
     mailTab.textContent=ready?'✉ 有信可拆':'时光信箱';
     lights.hidden=!(state.relationship?.company?.total>=108000000);
@@ -302,9 +309,10 @@ export function createShop(root, submit, picture) {
     if(tab==='kitchen') return drawKitchen(grid,state,now,act,cooking);
     if(tab==='stars') return drawStars(grid,state,now,act,game);
     if(tab==='studio') return drawStudio(grid,state,now,act,studio);
-    if(tab==='album') return drawAlbum(grid,state,now,act,album);
+    if(tab==='album'){drawAlbum(grid,state,now,act,album);grid.prepend(residentBook(state,now,album));return;}
     if(tab==='bond') return drawBond(grid,state,now,act,book);
     if(tab==='cat') return catPanel(grid,state.cat,now,act,draft);
+    if(tab==='town')return drawTown(grid,state,now,townView,switchTab,act);
     if(tab==='travel') return drawTravel(grid,state.journey||{},now,act);
     if(tab==='garden') return drawGarden(grid,state.garden||{},now,act);
     if(tab==='decor') return drawDecor();

@@ -2,7 +2,7 @@ export const sections=[
   ['日常',['log','story','studio','growth','cafe']],
   ['陪伴',['company','bond','stars','kitchen','music']],
   ['小屋',['map','decor','wardrobe','garden','cat']],
-  ['探索',['travel','festival','awards','surprises']],
+  ['探索',['town','travel','festival','awards','surprises']],
   ['收藏',['album','post','mail','store','bag']]
 ];
 function el(tag,cls,text=''){

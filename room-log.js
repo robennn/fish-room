@@ -1,3 +1,5 @@
+import {meeting} from './room-residents.js';
+import {visitText} from './room-town.js';
 import {clock,modes} from './room-company.js';
 import {interests} from './room-studio.js';
 import {storyView,storyDay} from './room-story.js';
@@ -33,6 +35,11 @@ export function dayLog(shop,now,day=storyDay(now)){
   if(end<start)return [];
   const rows=[];
   const add=(at,kind,text,tab)=>{if(at>=start&&at<=end&&text)rows.push({at,kind,text,tab});};
+  for(const v of r.town?.history||[]){
+    add(v.at,'小镇',visitText(v),'town');
+    if(v.chapter)add(v.at,'相遇',meeting(v.person,v.chapter),'town');
+    add(v.back,'小镇',v.mode==='gift'?'挑好礼物建议 · 海边明信片':'逛完小镇回家','town');
+  }
   for(const [at,key,id] of r.lifeEvents||[]){
     const event={
       give:['收到'+items[id]?.[0],'bag'],cook:['一起做了'+recipe(Number(id?.split('-')[1]))?.name,'kitchen'],
