@@ -78,8 +78,8 @@ function render() {
   const traveling = current.id==='travel';
   const index = scenes.indexOf(task ? task[0] : current.scene);
   $('atlas').style.transform = 'translate(' + (-index%3*100/3) + '%, ' + (-Math.floor(index/3)*50) + '%)';
-  showShop(data.shop,scenes[index],at,{},wardrobe,task?null:current.space,rooms);
-  renderDecor($('decor'),scenes[index],data.shop?.decor,data.shop?.garden,at,data.shop?.cat);
+  showShop(data.shop,scenes[index],at,{},wardrobe,task?null:current.space,rooms,task?task[1]:current.title);
+  renderDecor($('decor'),scenes[index],data.shop?.decor,data.shop?.garden,at,data.shop?.cat,data.shop?.relationship?.weather);
   $('clock').textContent = clock(at);
   $('origin').textContent = traveling ? '虚拟出游' : task ? '实时活动' : current.autonomous ? '自己选的' : '小屋日常';
   $('activity').textContent = traveling ? current.title : task ? task[1] : current.title;

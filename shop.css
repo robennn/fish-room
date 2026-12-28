@@ -561,3 +561,23 @@ body.treasure-view .stats{display:none}
   .daybook-list button{grid-column:3;grid-row:1/3}
   .home-links button{font-size:12px;padding:6px 8px}
 }
+
+/* Weather stays static, including in the expanded rooms. */
+.room-forecast{flex:1 1 190px;min-width:0;color:#345966;border:1px solid #d4e5e6;border-radius:14px;background:linear-gradient(120deg,#f1f9fb,#fafbf6)}
+.room-forecast[data-sky=sun]{background:linear-gradient(115deg,#fff3d9,#fffaf2);border-color:#ecdcbf}
+.room-forecast:is([data-sky=rain],[data-sky=storm]){background:linear-gradient(120deg,#e3ebfa,#f7f9ff)}
+.room-forecast summary{padding:11px 13px;cursor:pointer;font-size:13px;font-weight:600;line-height:1.6}
+.weather-detail{white-space:pre-line;line-height:1.95;padding:0 14px 12px;font-size:13px;font-variant-numeric:tabular-nums}
+.room-air:after{content:"";position:absolute;inset:0;pointer-events:none}
+.weather-cloud:after{background:#dceaf41a}
+.weather-cloud .sun-shaft{opacity:.3}
+.weather-overcast:after{background:linear-gradient(120deg,#51688440,#6983900a)}
+.weather-fog:after{background:linear-gradient(120deg,#e8f2f773,transparent 70%)}
+.weather-storm:after{background:radial-gradient(ellipse at 83% 67%,#ffd68a4d,transparent 40%),linear-gradient(130deg,#1c2b515c,transparent)}
+.weather-rain:after,.weather-snow:after{background:linear-gradient(120deg,#9ecbf426,transparent 52%,#ffbe6238)}
+.weather-snow .window-glass{box-shadow:inset 0 -12px 12px #fff9}
+.snow-dot{width:3%;aspect-ratio:1;background:#fffffff0;border-radius:50%}
+.room-air:not(.weather-sun) .window-star{display:none}
+.space-live:not([hidden])~.room-decor:not([hidden]){display:block}
+.space-live:not([hidden])~.room-decor>:not(.room-air),.space-live:not([hidden])~.room-decor .window-glass{display:none}
+

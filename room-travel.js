@@ -73,7 +73,8 @@ export function travelView(journey,at) {
 
 export function roomSchedule(journey,at,life) {
   const home=t=>{
-    let slot=storySlot(inSpace(freeTime(roomRoutine(t,true),life),life?.bond,roomSky(t).rain),life,t);
+    const sky=roomSky(t,life?.relationship?.weather);
+    let slot=storySlot(inSpace(freeTime(roomRoutine(t,true),life,sky),life?.bond,sky.indoors),life,t);
     const cafe=life?.relationship?.cafe;
     if(!cafe||cafe.paused||slot.id==='story'||slot.activityId?.startsWith('studio-'))return slot;
     const midnight=Math.floor((t+28800000)/86400000)*86400000-28800000;

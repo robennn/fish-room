@@ -62,7 +62,7 @@ export function miniature(id, box='0 0 100 100') {
 // The curtain and the reader occlude different parts of the glass in each panel.
 function atmosphere(scene,sky) {
   const air=document.createElement('div');
-  air.className='room-air '+sky.phase+(sky.rain?' rainy':'');
+  air.className='room-air weather-'+sky.kind+' '+sky.phase+(sky.rain?' rainy':'');
   air.setAttribute('aria-hidden','true');
   const add=(parent,cls,x,y)=>{
     const n=document.createElement('i');
@@ -72,13 +72,15 @@ function atmosphere(scene,sky) {
     return n;
   };
   const glass=add(air,'window-glass');
-  if(sky.rain||sky.phase==='night'){
+  if(sky.kind==='snow'){
+    for(let i=0;i<26;i++)add(glass,'snow-dot',3+i*37%94,3+i*53%88);
+  }else if(sky.rain||sky.phase==='night'){
     for(let i=0;i<(sky.rain?26:9);i++){
       const dot=add(glass,sky.rain?'rain-streak':'window-star',3+i*37%94,3+i*53%88);
       dot.style.animationDelay=-(i*0.37)+'s';
       dot.style.animationDuration=(sky.rain?0.76+i%5*0.08:3+i%4)+'s';
     }
-  } else {
+  } else if(sky.kind==='sun'||sky.kind==='cloud'){
     add(air,'sun-shaft');
     for(let i=0;i<10;i++){
       const dust=add(air,'room-mote',9+i*23%38,18+i*31%43);
@@ -102,7 +104,7 @@ function setClock(layer,at){
   clock.querySelector('.minute-hand').setAttribute('transform','rotate('+(minutes%60*6)+' 50 46)');
 }
 
-export function renderDecor(layer, scene, layout, garden, at=Date.now(), pet) {
+export function renderDecor(layer, scene, layout, garden, at=Date.now(), pet, weather) {
   const visible = placedDecor(layout,scene);
   const plant=gardenView(garden,at), shelf=scene==='reading';
   const spot=shelf?'书架上':'窗台上';
@@ -110,8 +112,8 @@ export function renderDecor(layer, scene, layout, garden, at=Date.now(), pet) {
   if(Object.hasOwn(blooms,garden?.vase)) visible.push({id:'vase',spot,name:blooms[garden.vase].name+'花瓶'});
   const cat=catView(pet,at);
   if(cat) visible.push({id:'cat',spot:shelf?'床上':'扶手椅上',name:cat.name});
-  const sky=roomSky(at);
-  const key=scene+':'+sky.phase+':'+sky.rain+':'+(cat?.pose||'')+':'+visible.map(x=>x.id+x.name).join();
+  const sky=roomSky(at,weather);
+  const key=scene+':'+sky.phase+':'+sky.kind+':'+sky.label+':'+(cat?.pose||'')+':'+visible.map(x=>x.id+x.name).join();
   if(layer.dataset.decor===key) return setClock(layer,at);
   layer.dataset.decor=key;
   layer.className='room-decor decor-'+scene;

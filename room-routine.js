@@ -78,19 +78,12 @@ export function roomPlan(at, withCare = false) {
   return next;
 }
 
-// The illustration and the day's plans share the same fictional weather.
-export function roomSky(at) {
-  const local=at+ZONE;
-  const hour=new Date(local).getUTCHours();
-  const phase=hour<7||hour>=20?'night':hour<11?'morning':hour<17?'afternoon':'evening';
-  const rain=hash('sky:'+Math.floor(local/86400000))%4===0;
-  const label={morning:'晨光',afternoon:'午后',evening:'晚霞',night:'星夜'}[phase];
-  return {phase,rain,label:rain?(phase==='night'?'夜雨':'小雨'):label};
-}
+import {climateAt} from './room-weather.js';
+export const roomSky=climateAt;
 
 // Resolve the same free-time slot on both clients, including while the bot is offline.
 import { innerView } from './room-inner.js';
-export function freeTime(slot, life) {
+export function freeTime(slot, life, sky=roomSky(slot.since,life?.relationship?.weather)) {
   if (!life) return slot;
   const practice=studioSlot(slot,life.studio);
   if(practice)return practice;
@@ -99,7 +92,7 @@ export function freeTime(slot, life) {
   const {since, id}=slot;
   const day=Math.floor((since+ZONE)/86400000);
   const roll=hash(day+':'+id);
-  const rainy=roomSky(since).rain;
+  const rainy=sky.rain;
   const stats=careValues(life,since);
   const choose=(item,reason)=>({...slot,...item,autonomous:true,reason,
     description:reason+' '+item.description});
@@ -114,7 +107,12 @@ export function freeTime(slot, life) {
   if(id==='wake-up' && plant && plant.water===since && plant.remaining>0)
     return choose(activity('water-pot','tea','给'+plant.name+'浇水','小水壶沿着盆边慢慢绕一圈。','先把水壶放好。'),'早上八点，该照顾窗台上的花啦。');
   if(id==='morning-book'||id==='window-break') {
-    if(rainy) return choose(activities.comic,'窗外下起小雨，想听着雨翻几页。');
+    if(sky.kind==='storm')return choose(activities.book,'外面有雷雨，留在屋里看书。');
+    if(sky.kind==='snow')return choose(activity('snow-sketch','diary','在窗边画雪景','给屋顶留出一点白。','放下画笔。'),'想记住落雪的样子。');
+    if(rainy) return choose(activities.comic,'窗外在下雨，想听着雨翻几页。');
+    if(sky.hot)return choose(activity('iced-tea','tea','泡一杯冰茶','等冰块在杯子里轻轻碰响。','把杯子放稳。'),'今天好热，想喝点凉的。');
+    if(sky.cold)return choose(id==='window-break'?activities.blanket:activities.warmCup,'外面冷，留在屋里暖和一下。');
+    if(sky.indoors)return choose(activities.book,'想在屋里安静地读一会儿书。');
     if(stats.mood>=70 && stats.energy>=50 && (roll%3!==0 || stats.recentPat))
       return choose(activity('lane-walk','chat','去小屋附近散步','沿着巷口绕一圈，看看哪块路砖上有猫爪印。','在巷口停下来看看消息。'),'今天心情轻快，想出去透透气。');
     return choose(stats.energy<55?activities.blanket:activities.book,stats.energy<55?'有点犯懒，先歇一歇。':'难得这么安静，想把时间留给自己。');

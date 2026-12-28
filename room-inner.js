@@ -1,3 +1,4 @@
+import {climateAt} from './room-weather.js';
 import { growth } from './room-growth.js';
 import { careValues } from './room-values.js';
 
@@ -33,6 +34,12 @@ export function innerView(life, at, current = {}, tone = '') {
     const g=growth(life,at);
     const r=g.rows.find(row=>'habit-'+row.id===current.activityId);
     if(g.enabled&&r)return {mood,thought:r.thought};
+  }
+  if(!tone&&mood==='平静'&&current.kind==='virtual'&&current.id!=='accompany'){
+    const sky=climateAt(at,life.relationship?.weather);
+    if(sky.hot)mood='慵懒';
+    else if(sky.kind==='snow')mood='期待';
+    else if(sky.rain&&current.activityId==='read-comic')mood='满足';
   }
   const choices = sleeping ? ['呼……再睡一小会儿。','唔……枕头好软。']
     : current.id==='travel' && mood==='期待' ? ['下一站会遇到什么呢？','想挑一段好看的路，记在心里。']

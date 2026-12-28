@@ -9,6 +9,7 @@ import {drinks} from './room-cafe.js';
 
 const DAY=86400000, ZONE=28800000;
 const labels={
+  'snow-sketch':'画雪景','iced-tea':'泡冰茶',
   breakfast:'吃早饭',lunch:'吃午饭',dinner:'吃晚饭',wash:'洗漱',sleep:'睡觉',nap:'午睡',
   'morning-tea':'喝早茶','warm-cup':'捧着热茶暖手','refill-tea':'添茶','tea-break':'喝下午茶',
   stretch:'伸懒腰','window-break':'在窗边发呆','blanket-break':'裹着毯子休息',

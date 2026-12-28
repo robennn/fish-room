@@ -24,6 +24,7 @@ import { mailView } from './room-post.js';
 import { drawPost, drawMail } from './shop-post.js';
 import { drawKitchen } from './shop-kitchen.js';
 import { drawStars } from './shop-stars.js';
+import {weatherDetail} from './room-weather.js';
 import { roomSky } from './room-routine.js';
 import { drawStudio } from './shop-studio.js';
 import { drawAlbum } from './shop-album.js';
@@ -104,8 +105,11 @@ export function createShop(root, submit, picture) {
   feedback.setAttribute('role','status');
   const help=el('details','shell-help');
   help.append(el('summary','','贝壳和礼物怎么用？'),el('p','','初始 30 枚，每天可领 12 枚。每天前 3 次有效摸头各得 2 枚，北京时间零点重置。购买后从背包送出，亲密度永久增加，其他加成在两小时内逐渐消退，同一属性取最高值，上限 100。'));
-  const climate=el('div','room-climate'), weather=el('span','');
-  climate.append(weather);
+  const climate=el('div','room-climate'), weather=el('summary','');
+  const forecast=el('details','room-forecast'),detail=el('div','weather-detail');
+  let activityTitle='';
+  forecast.append(weather,detail);
+  climate.append(forecast);
   const lights=el('div','pair-lights','✧ ︶ ☆ ︶ ✧ ︶ ☾ ︶ ✧ ︶ ☆ ︶ ✧');
   lights.setAttribute('aria-label','陪伴三十小时 · 窗边星灯');
   const log=el('button','','生活记录'),logView={};
@@ -134,7 +138,7 @@ export function createShop(root, submit, picture) {
     } else copy.className=picture.className;
     const layout={...state.decor};
     if(trial) layout[trial]=true;
-    renderDecor(layer,scene,layout,state.garden,now,state.cat);
+    renderDecor(layer,scene,layout,state.garden,now,state.cat,state.relationship?.weather);
     reset.hidden=!trial;
     previewText.textContent=trial ? '试摆 · '+decorCatalog[trial][0]+'（未保存）' : '当前布置 · 已摆放 '+placedDecor(layout,scene).length+' 件';
   }
@@ -231,7 +235,10 @@ export function createShop(root, submit, picture) {
     decorateSeason(calendar.theme);
     const feature=stories[calendar.current[0].key];
     festivalTab.textContent=feature[1]+' 四季与节日 · '+feature[0]+(calendar.current.some(r=>!calendar.book[r.id])?'　有新故事':'');
-    weather.textContent=calendar.label+' · '+roomSky(now).label;
+    const sky=roomSky(now,state.relationship?.weather);
+    forecast.dataset.sky=sky.kind;
+    weather.textContent=calendar.label+' · '+sky.label+(sky.cached?' · 上次记录':'');
+    detail.textContent=weatherDetail(sky,activityTitle);
     showPreview();
     const bag=tab==='bag';
     const trip=state.journey?.trip;
@@ -242,7 +249,7 @@ export function createShop(root, submit, picture) {
     lights.hidden=!(state.relationship?.company?.total>=108000000);
     const run=activeCompany(state,now);
     const badges=hall(state);
-    radio.sync(state,now,roomSky(now),run,badges.tracks);
+    radio.sync(state,now,sky,run,badges.tracks);
     const packageInfo=parcel(state,now);
     surpriseTab.textContent=packageInfo?.ready?'🎁 有礼物可拆':packageInfo?'她的惊喜 · 有线索':'她的惊喜';
     awardTab.textContent='✦ 小屋成就馆　'+badges.total+' / 36';
@@ -315,7 +322,8 @@ export function createShop(root, submit, picture) {
       grid.append(cell);
     }
   }
-  return (stateValue,currentScene,at=Date.now(),localNotes={},wardrobeSrc='/room/wardrobe.png',space,src='/room/rooms.png')=>{
+  return (stateValue,currentScene,at=Date.now(),localNotes={},wardrobeSrc='/room/wardrobe.png',space,src='/room/rooms.png',title='')=>{
+    activityTitle=title;
     locationId=space;roomAtlas=src;showSpace(space,src);
     atlas=wardrobeSrc; notes=localNotes; now=at; scene=currentScene; state=stateValue; root.hidden=!state; draw(); };
 }

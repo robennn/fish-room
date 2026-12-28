@@ -19,6 +19,7 @@ export function suggestion(sky,session){
   if(mode==='nap')return ['sleep','none'];
   if(mode==='rain'||sky.rain)return ['rain','rain'];
   if(['work','study','extra'].includes(mode))return ['ambient','sea'];
+  if(sky.cold||sky.kind==='snow')return ['sleep','fire'];
   return sky.phase==='night'?['sleep','fire']:['sun','sea'];
 }
 
