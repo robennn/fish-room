@@ -28,9 +28,8 @@ export function ledger(log){
 }
 export function report(row){
   const m=menu(row.plan);
-  const note=row.hot===m.drink?['今天的冰块都快不够用了，杯壁上的水珠一路滚到托盘里。','我拉了好几朵小云，最后一杯还多画了一只小鱼。','有人问能不能再多一点巧克力碎，我把最后一小勺也加上了。'][row.hot]:
-    '好几位客人打听'+drinks[row.hot]+'，我把它记在小黑板上了。';
-  return (row.first?'试营业':'这场')+'卖出 '+row.cups+' 杯'+drinks[m.drink]+'，净赚 '+(row.income-row.expense)+' 店金。'+note;
+  return (row.first?'试营业':'自动营业')+'卖出 '+row.cups+' 杯'+drinks[m.drink]+'，净赚 '+(row.income-row.expense)+' 店金。'
+    +(row.hot===m.drink?'主打饮品正好是这场的热门。':'这场客人更喜欢'+drinks[row.hot]+'。');
 }
 export function cafePrompt(shop,at){
   const c=shop.relationship.cafe,next=shift(at);

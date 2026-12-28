@@ -21,29 +21,33 @@ export function storyView(shop,at){
   const picked=['a','b'].includes(row.pick),remembered=['a','b'].includes(row.favorite);
   const choice=picked?row.pick:remembered?row.favorite:day%2?'a':'b';
   const index=choice==='a'?0:1, label=theme.options[index],result=theme.result[index];
-  const stage=m<570?0:m<600?1:m<660?2:m<750?3:m<840?4:row.taken?6:5;
+  const work=row.work??660,done=row.done??750,readyAt=Math.max(840,done);
+  const stage=m<570?0:m<600?1:m<work?2:m<done?3:m<readyAt?4:row.taken?6:5;
+  const deferred=m>=660&&m<work;
+  const time=n=>n>=1440?'今天暂停':new Date(start+n*60000+ZONE).toISOString().slice(11,16);
   const outcome=result+'做好啦。'+((day+row.kind*2)%5===0?theme.twist:'');
   const selected=(picked?'你选了':remembered?'照着你上次的选择，用了':'这次我自己选了')+label+'。';
-  const lines=['今天的小计划还夹在书里。',theme.idea,picked?selected:theme.ask,
+  const lines=['今天的小计划还夹在书里。',theme.idea,deferred?selected+(work>=1440?'今天没有空档了。':'行程变了，准备在 '+time(work)+' 动手。'):picked?selected:theme.ask,
     selected+theme.work[index],outcome,theme.save,'你收下了'+result+'，我在手账上画了颗小星星。'];
   const summary=[theme.name,stage>=4?selected:'',stage>=4?outcome:lines[stage],
     stage>=5?lines[stage]:''].filter(Boolean).join(' ');
   return {...theme,day,start,stage,lines,summary,result,picked,label,choice,
     favorite:remembered?theme.options[row.favorite==='a'?0:1]:null,
-    choose:stage===2&&!picked,ready:stage===5};
+    work,done,readyAt,deferred,times:[570,600,work,done,readyAt].map(time),choose:stage===2&&m<660&&!picked,ready:stage===5};
 }
 export function storySlot(slot,life,at){
   const s=storyView(life,at);
   if(!s)return slot;
-  const windows=[[570,585,'翻看今天的灵感','reading'],[660,690,'动手准备','diary'],[750,760,'收尾检查','tea'],[840,850,'把礼物留给你','tea']];
+  const windows=[[570,585,'翻看今天的灵感','reading'],[s.work,s.work+30,'动手准备','diary']];
+  if(s.done===750)windows.push([750,760,'收尾检查','tea']);
+  if(s.readyAt===840&&s.stage!==6)windows.push([840,850,'把礼物留给你','tea']);
   const bound=m=>s.start+m*60000;
   for(const [from,to,title,scene] of windows){
     if(at<bound(from))return {...slot,until:Math.min(slot.until,bound(from))};
     if(at<bound(to)){
-      if(from===840&&s.stage===6)break;
-      const baking=from===660&&s.link==='kitchen';
-      return {kind:'virtual',id:'story',activityId:from===570?'read-book':baking?'bake':
-          from===660?({post:'little-doodle',garden:'little-note',studio:'fold-paper'})[s.link]:'tidy-desk',
+      const baking=from===s.work&&s.link==='kitchen';
+      return {kind:'virtual',id:'story',logCode:from===570?'idea':from===s.work?'make':from===750?'check':'save',activityId:from===570?'read-book':baking?'bake':
+          from===s.work?({post:'little-doodle',garden:'little-note',studio:'fold-paper'})[s.link]:'tidy-desk',
         scene:baking?'tea':scene,space:baking&&life.bond>=80?'kitchen':undefined,
         since:bound(from),until:bound(to),title:s.name+' · '+title,description:s.lines[s.stage],
         pause:'把手边的东西放稳，先听你说。'};

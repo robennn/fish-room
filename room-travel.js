@@ -72,10 +72,23 @@ export function travelView(journey,at) {
 }
 
 export function roomSchedule(journey,at,life) {
-  const home=t=>storySlot(inSpace(freeTime(roomRoutine(t,true),life),life?.bond,roomSky(t).rain),life,t);
+  const home=t=>{
+    let slot=storySlot(inSpace(freeTime(roomRoutine(t,true),life),life?.bond,roomSky(t).rain),life,t);
+    const cafe=life?.relationship?.cafe;
+    if(!cafe||cafe.paused||slot.id==='story'||slot.activityId?.startsWith('studio-'))return slot;
+    const midnight=Math.floor((t+28800000)/86400000)*86400000-28800000;
+    for(const minute of [540,850,1140]){
+      const from=midnight+minute*60000,to=from+600000;
+      if(t<from)return {...slot,until:Math.min(slot.until,from)};
+      if(t<to)return {id:'cafe',activityId:'cafe',kind:'virtual',scene:'diary',title:'核对咖啡馆账本',
+        description:'翻翻自动营业的记录，看看哪种饮品最受欢迎。',pause:'先把账本合起来，听你说。',since:from,until:to};
+      if(slot.since<to)slot={...slot,since:to};
+    }
+    return slot;
+  };
   const plan=t=>{
     const next=[];
-    for(let i=0;i<3;i++) { const item=home(t); next.push(item); t=item.until; }
+    for(let i=0;i<3;i++) { const item={...home(t),since:t}; next.push(item); t=item.until; }
     return next;
   };
   const travel=travelView(journey,at);

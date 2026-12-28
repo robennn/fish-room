@@ -17,7 +17,7 @@ export function drawStory(grid,state,now,act,open){
   const panel=node('div','','story-panel');
   grid.append(panel);
   if(!s){panel.append(node('p','正在同步今天的小故事…'));return;}
-  const times=['09:30','10:00','11:00','12:30','14:00'];
+  const times=s.times;
   const titles=['灵感','选一选','动手做','做好了','留给你'];
   panel.append(node('small','今日故事　/　北京时间'),node('strong',s.stage?s.name:'今天会做什么呢？'));
   const timeline=node('ol','');
@@ -38,6 +38,7 @@ export function drawStory(grid,state,now,act,open){
     }
     timeline.append(line);
   });
+  if(s.deferred)panel.append(node('p',s.lines[2],'duet-clue'));
   panel.append(timeline,button(s.next,()=>open(s.link)));
   const history=node('details','');
   history.append(node('summary','近七天的小故事'));

@@ -97,7 +97,7 @@ export function drawStudio(grid,shop,now,act,view){
   }
   wrap.append(wish);
   const guide=node('details','','studio-guide');
-  guide.append(node('summary','练习、零花钱和创作规则'),node('p','每天 14:30 和 20:00 各练一小时，结束时仍在旅行就跳过。每次熟练度 +1，首次和每 3 次练习都有作品。攒够后每次最多买一件心愿用品，相关熟练度再加 2，并留下纪念作品。离线进度下次同步时补齐。只有点按钮确认才扣你的贝壳。'));
+  guide.append(node('summary','练习、零花钱和创作规则'),node('p','每天 14:30 和 20:00 各练一小时，旅行或陪伴占用超过半小时，或结束时仍在进行，就跳过该次练习。每次熟练度 +1，首次和每 3 次练习都有作品。攒够后每次最多买一件心愿用品，相关熟练度再加 2，并留下纪念作品。离线进度下次同步时补齐。只有点按钮确认才扣你的贝壳。'));
   wrap.append(guide);
   const filters=node('div','','album-filter');
   wrap.append(filters);

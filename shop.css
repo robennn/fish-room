@@ -528,3 +528,36 @@ body.treasure-view .stats{display:none}
 .story-panel .current button{background:#376674;color:white;border-color:#376674}
 .story-panel details{border-top:1px dashed #d3dfdb;margin-top:12px;padding-top:12px}
 .story-panel summary{cursor:pointer}
+
+.shell-shop .shell-top{flex-wrap:wrap}
+.shell-shop .shell-top strong{margin-right:auto}
+.shell-shop .quick-store{padding-inline:8px}
+.home-menu{margin:14px 0 6px;container-type:inline-size}
+.home-sections{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#e6efec;padding:4px;border-radius:15px;gap:3px}
+.home-sections button{position:relative;padding:8px 0;background:none;color:#426461;letter-spacing:.05em;font-weight:600}
+.home-sections button[aria-pressed=true]{background:#316968;color:white;box-shadow:0 2px 5px #27504d24}
+.home-sections button.pending:after{content:'';position:absolute;right:9%;top:6px;width:6px;height:6px;background:#e99963;border:1px solid #fff5df;border-radius:50%}
+.home-links,.daybook-actions{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.home-links button,.daybook-actions button{background:#fffefa;border:1px solid #dce7e2;color:#476663;min-height:36px;padding:7px 11px;border-radius:11px;line-height:1.4;overflow-wrap:anywhere}
+.home-links button[aria-pressed=true]{background:#e0eeeb;border-color:#8cb7ad;color:#205952;font-weight:600}
+.home-menu button:focus-visible,.daybook button:focus-visible{outline:2px solid #c47c52;outline-offset:2px}
+.daybook{grid-column:1/-1;padding:16px;border-radius:16px;border:1px solid #e0e7df;background:#fffefa;min-width:0;container-type:inline-size}
+.daybook-title{display:flex;align-items:baseline;gap:6px;justify-content:space-between;flex-wrap:wrap}
+.daybook-title strong{font:600 19px/1.55 serif;color:#305758}
+.daybook small,.daybook-empty{font-size:12px;color:#637979}
+.daybook-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:14px 0}
+.daybook-week button{font-size:12px;min-width:0;padding:6px 0;background:#f1f5f1;color:#4c6868;border-radius:9px}
+.daybook-week button[aria-pressed=true]{color:white;background:#386c72}
+.daybook-actions button{background:#fff0d9;color:#865527;border-color:#f2ddbb}
+.daybook-list{margin:0 0 12px;padding:0;list-style:none}
+.daybook-list li{display:grid;grid-template-columns:44px auto 1fr auto;align-items:center;gap:9px;padding:11px 0;border-bottom:1px dashed #dce5de;line-height:1.6;font-size:13px;overflow-wrap:anywhere}
+.daybook-list time{font-size:12px;color:#587777;font-variant-numeric:tabular-nums}
+.daybook-list span{font-size:11px;padding:3px 7px;color:#4a6c69;background:#edf4ee;border-radius:6px}
+.daybook-list button{font-size:12px;color:#376c75;min-height:32px;padding:4px;background:none}
+@container (max-width:340px){
+  .daybook-list li{grid-template-columns:40px 1fr auto;gap:5px}
+  .daybook-list span{justify-self:start}
+  .daybook-list div{grid-column:1/3;grid-row:2}
+  .daybook-list button{grid-column:3;grid-row:1/3}
+  .home-links button{font-size:12px;padding:6px 8px}
+}

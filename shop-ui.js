@@ -1,4 +1,6 @@
-import { storyView } from './room-story.js';
+import { navigation,drawLog } from './shop-log.js';
+import {dayLog} from './room-log.js';
+import { storyView,storyDay } from './room-story.js';
 import { drawStory } from './shop-story.js';
 import { growth } from './room-growth.js';
 import { drawGrowth } from './shop-growth.js';
@@ -43,9 +45,9 @@ function el(tag, cls, text='') {
   return node;
 }
 export function createShop(root, submit, picture) {
-  let state, tab='store', busy=false, rendered, scene, trial=null;
+  let state, tab='log', busy=false, rendered, scene, trial=null;
   const top=el('div','shell-top'), wallet=el('strong',''), claim=el('button','shell-claim');
-  const tabs=el('div','shell-tabs'), store=el('button','','礼物商店'), pack=el('button','');
+  const tabs=el('div','home-menu'), store=el('button','','礼物商店'), pack=el('button','');
   let now;
   const radio=radioPanel();
   let notes={};
@@ -106,7 +108,16 @@ export function createShop(root, submit, picture) {
   climate.append(weather);
   const lights=el('div','pair-lights','✧ ︶ ☆ ︶ ✧ ︶ ☾ ︶ ✧ ︶ ☆ ︶ ✧');
   lights.setAttribute('aria-label','陪伴三十小时 · 窗边星灯');
-  top.append(wallet,claim); tabs.append(store,storyTab,pack,decorate,gardenTab,travelTab,catTab,bondTab,albumTab,studioTab,starTab,kitchenTab,postTab,mailTab,companyTab,musicTab,awardTab,surpriseTab,wardrobeTab,festivalTab,cafeTab,mapTab,growthTab); root.append(top,note,wear,climate,radio.root,lights,tabs,feedback,preview,grid,help);
+  const log=el('button','','生活记录'),logView={};
+  log.onclick=()=>switchTab('log');
+  const menu=navigation(tabs,{log,store,story:storyTab,bag:pack,decor:decorate,garden:gardenTab,
+    travel:travelTab,cat:catTab,bond:bondTab,album:albumTab,studio:studioTab,stars:starTab,kitchen:kitchenTab,
+    post:postTab,mail:mailTab,company:companyTab,music:musicTab,awards:awardTab,surprises:surpriseTab,
+    wardrobe:wardrobeTab,festival:festivalTab,cafe:cafeTab,map:mapTab,growth:growthTab},switchTab);
+  const quickStore=el('button','quick-store','礼物商店');
+  quickStore.onclick=()=>switchTab('store');
+  top.append(wallet,quickStore,claim);
+  root.append(top,note,climate,tabs,feedback,preview,grid,help,wear,radio.root,lights);
   root.hidden=true;
   travelTab.onclick=()=>switchTab('travel');
   gardenTab.onclick=()=>switchTab('garden');
@@ -178,7 +189,7 @@ export function createShop(root, submit, picture) {
       else if(action==='dress') {delete fitting.mode; feedback.textContent='换好啦，今天就穿这套！';}
       else if(action==='unwrap') feedback.textContent='已经拆开啦，随时可以回来翻看。';
       else if(action==='surprise_pause'||action==='surprise_resume') feedback.textContent=action==='surprise_pause'?'已暂停新惊喜。':'她又可以准备惊喜啦。';
-      else if(action==='story')feedback.textContent=item.endsWith(':take')?'收好啦，贝壳 +2。':'记下啦，下午两点给你留一份。';
+      else if(action==='story')feedback.textContent=item.endsWith(':take')?'收好啦，贝壳 +2。':'记下啦，做好了给你留一份。';
       else if(action==='cook') feedback.textContent='点心做好啦，食谱已更新。';
       else if(action==='starlight') feedback.textContent='星图已收录，贝壳 +2，亲密度 +1。';
       else if(action==='allowance') feedback.textContent='已把 '+item+' 枚贝壳放进她的小钱包。';
@@ -239,40 +250,28 @@ export function createShop(root, submit, picture) {
     const look=outfit(state,now),nextKey=look.code+'|'+atlas;
     if(nextKey!==lookKey){todayLook(wear,look,atlas);lookKey=nextKey;}
     if(fitting.mode===look.mode)delete fitting.mode;
-    const key=JSON.stringify([tab,story?.stage,locationId,roomAtlas,tab==='cafe'&&shift(now).at,nextKey,calendar.date,look.season,trial,scene,state,packageInfo?.clue,notes,timeKey,ready,!!run,tab==='company'&&Math.floor((now+28800000)/86400000)]);
+    const away=trip&&now<trip.back;
+    const encounter=away&&trip.event!=null&&!trip.choice&&now>=trip.at+(trip.back-trip.at)/3;
+    const key=JSON.stringify([tab,!!away,!!encounter,story?.stage,story?.choose,locationId,roomAtlas,tab==='cafe'&&shift(now).at,nextKey,calendar.date,look.season,trial,scene,state,packageInfo?.clue,notes,timeKey,ready,!!run,tab==='company'&&Math.floor((now+28800000)/86400000)]);
     if(key===rendered || ((tab==='cat'||tab==='bond') && !busy && grid.querySelector('input:focus'))) return;
     rendered=key;
     wallet.textContent='🐚  '+state.shells+' 枚贝壳';
     claim.textContent=state.claimed ? '今日已领' : '领取今日 +12';
     claim.disabled=state.claimed;
     note.textContent='今日摸头奖励  '+state.pats+' / 3';
-    store.setAttribute('aria-pressed',String(tab==='store')); pack.setAttribute('aria-pressed',String(bag));
     const count=Object.values(state.bag).reduce((a,b)=>a+b,0);
     pack.textContent='背包 · '+count;
-    decorate.setAttribute('aria-pressed',String(tab==='decor'));
-    gardenTab.setAttribute('aria-pressed',String(tab==='garden'));
-    travelTab.setAttribute('aria-pressed',String(tab==='travel'));
-    travelTab.textContent=trip?(now>=trip.back?'打开行囊':trip.event!=null&&!trip.choice&&now>=trip.at+(trip.back-trip.at)/3?'有奇遇':'旅行中'):'外出探索';
-    catTab.setAttribute('aria-pressed',String(tab==='cat'));
-    bondTab.setAttribute('aria-pressed',String(tab==='bond'));
-    albumTab.setAttribute('aria-pressed',String(tab==='album'));
-    studioTab.setAttribute('aria-pressed',String(tab==='studio'));
-    starTab.setAttribute('aria-pressed',String(tab==='stars'));
-    kitchenTab.setAttribute('aria-pressed',String(tab==='kitchen'));
-    postTab.setAttribute('aria-pressed',String(tab==='post'));
-    mailTab.setAttribute('aria-pressed',String(tab==='mail'));
-    companyTab.setAttribute('aria-pressed',String(tab==='company'));
-    musicTab.setAttribute('aria-pressed',String(tab==='music'));
-    awardTab.setAttribute('aria-pressed',String(tab==='awards'));
-    surpriseTab.setAttribute('aria-pressed',String(tab==='surprises'));
-    wardrobeTab.setAttribute('aria-pressed',String(tab==='wardrobe'));
-    festivalTab.setAttribute('aria-pressed',String(tab==='festival'));
-    cafeTab.setAttribute('aria-pressed',String(tab==='cafe'));
-    mapTab.setAttribute('aria-pressed',String(tab==='map'));
-    growthTab.setAttribute('aria-pressed',String(tab==='growth'));
-    storyTab.setAttribute('aria-pressed',String(tab==='story'));
-    help.hidden=tab==='story'||tab==='growth'||tab==='map'||tab==='cafe'||tab==='festival'||tab==='wardrobe'||tab==='surprises'||tab==='awards'||tab==='music'||tab==='company'||tab==='mail'||tab==='post'||tab==='kitchen'||tab==='stars'||tab==='studio'||tab==='album'||tab==='bond'||tab==='cat'||tab==='decor'||tab==='garden'||tab==='travel';
+    travelTab.textContent=trip?(!away?'打开行囊':encounter?'有奇遇':'旅行中'):'外出探索';
+    const pending=new Map();
+    if(story?.choose||story?.ready)pending.set('story',story.choose?'选今日故事':'收下故事礼物');
+    if(run)pending.set('company','查看陪伴进度');
+    if(trip&&(!away||encounter))pending.set('travel',travelTab.textContent);
+    if(packageInfo?.ready)pending.set('surprises','拆开惊喜');
+    if(ready)pending.set('mail','打开来信');
+    menu(tab,pending);
+    help.hidden=!['store','bag'].includes(tab);
     grid.replaceChildren();
+    if(tab==='log')return drawLog(grid,d=>dayLog(state,now,d),storyDay(now),logView,switchTab,pending);
     if(tab==='story')return drawStory(grid,state,now,act,value=>{
       switchTab(value);grid.scrollIntoView({block:'start'});
     });

@@ -1,0 +1,80 @@
+import {clock,modes} from './room-company.js';
+import {interests} from './room-studio.js';
+import {storyView,storyDay} from './room-story.js';
+import {routes} from './room-travel.js';
+import {items,blooms} from './room-values.js';
+import {recipe} from './room-kitchen.js';
+import {chapters} from './room-bond.js';
+import {drinks} from './room-cafe.js';
+
+const DAY=86400000, ZONE=28800000;
+const labels={
+  breakfast:'吃早饭',lunch:'吃午饭',dinner:'吃晚饭',wash:'洗漱',sleep:'睡觉',nap:'午睡',
+  'morning-tea':'喝早茶','warm-cup':'捧着热茶暖手','refill-tea':'添茶','tea-break':'喝下午茶',
+  stretch:'伸懒腰','window-break':'在窗边发呆','blanket-break':'裹着毯子休息',
+  'read-book':'看书','read-comic':'看漫画','reread-page':'重读喜欢的段落','sort-bookmarks':'整理书签',
+  'tidy-desk':'收拾书桌','little-doodle':'画涂鸦','fold-paper':'折纸书签','sketch-corner':'画小屋的一角',
+  'quiet-music':'听音乐','hum-melody':'哼歌','tap-rhythm':'打拍子','little-note':'写手记','wish-note':'记下小愿望',
+  'cat-breakfast':'给猫添早饭','cat-brush':'给猫梳毛','cat-supper':'给猫添晚饭','water-pot':'浇花',
+  'yard-flowers':'照顾庭院的花','lane-walk':'在巷子里散步','wish-star':'折许愿星',
+  'habit-explore':'研究旅行路线','habit-care':'整理照料手账','habit-make':'画灵感草图',
+  'habit-taste':'研究食谱','habit-quiet':'安静阅读','habit-ritual':'做纪念卡',
+  'idea':'翻看今天的灵感','make':'动手制作今日礼物','check':'检查成品','save':'把礼物留给你',
+  'cafe':'核对咖啡馆账本'
+};
+for(const [i,s] of interests.entries())labels['studio-'+i]='练习'+s.name;
+export function sampleCode(slot){
+  const key=slot?.logCode||slot?.activityId;
+  return slot?.kind==='virtual'&&!['travel','accompany'].includes(slot.id)&&Object.hasOwn(labels,key)?'slot:'+key:null;
+}
+export function dayLog(shop,now,day=storyDay(now)){
+  const r=shop?.relationship||{},start=day*DAY-ZONE,end=Math.min(now,start+DAY-1);
+  if(end<start)return [];
+  const rows=[];
+  const add=(at,kind,text,tab)=>{if(at>=start&&at<=end&&text)rows.push({at,kind,text,tab});};
+  for(const [at,key,id] of r.lifeEvents||[]){
+    const event={
+      give:['收到'+items[id]?.[0],'bag'],cook:['一起做了'+recipe(Number(id?.split('-')[1]))?.name,'kitchen'],
+      sow:['种下'+blooms[id]?.name,'garden'],water:['一起给花浇水','garden'],pluck:['收下一朵花和花笺','garden'],
+      play_cat:['陪小猫玩','cat'],feed_cat:['给小猫喂食','cat'],together:[chapters.find(c=>c.id===id)?.action,'bond'],
+      starlight:['一起点亮星图','stars'],unwrap:['拆开一份惊喜','surprises'],unpack:['打开'+routes[id]?.name+'的行囊','travel'],
+      seal:['封存一封信','mail'],unseal:['打开时光来信','mail'],festival:['留下节日纪念卡','festival']
+    }[key];
+    if(event?.[0]&&!event[0].includes('undefined'))add(at,'互动',...event);
+  }
+  for(const [at,key] of r.visits||[])if(Object.hasOwn(labels,key))add(at,'日常',labels[key]);
+  for(const [at,until,type,id] of r.spans||[]){
+    const travel=type==='trip',title=travel?routes[id]?.name:modes[id]?.[0];
+    if(!title)continue;
+    add(at,travel?'出游':'陪伴',travel?'出发去'+title:'开始一起'+title,travel?'travel':'company');
+    add(until,travel?'出游':'陪伴',travel?'从'+title+'回到小屋':'陪伴结束 · '+title,travel?'travel':'company');
+  }
+  for(const [at,id,ok] of shop?.studio?.recent||[]){
+    if(interests[id])add(at,'练习',interests[id].name+(ok?'练习完成':'练习让位给其他安排，本次未结算'),'studio');
+  }
+  for(const row of r.cafe?.log||[]){
+    add(row.at,'经营','自动营业 · '+drinks[Number(row.plan[0])]+' '+row.cups+' 杯，净赚 '+(row.income-row.expense)+' 店金','cafe');
+  }
+  const record=r.stories?.days?.[day],s=storyView(shop,end);
+  if(s){
+    add(record.pickedAt,'故事','选了'+s.label,'story');
+    if(s.stage>=4)add(start+s.done*60000,'故事',s.result+'做好了','story');
+    add(record.takenAt,'故事','收下'+s.result,'story');
+  }
+  return rows.sort((a,b)=>a.at-b.at).map(row=>({...row,time:clock(row.at)}));
+}
+export function logHint(shop,now,day=storyDay(now)){
+  const rows=dayLog(shop,now,day);
+  if(!rows.length)return '';
+  const count=Math.min(rows.length,8);
+  return Array.from({length:count},(_,i)=>{
+    const row=rows[Math.round(i*(rows.length-1)/Math.max(count-1,1))];
+    return row.time+' '+row.text;
+  }).join('，');
+}
+export function logCommand(room,cmd){
+  if(!/^(?:今天|昨天)(?:的)?(?:小屋记录|生活记录|小屋足迹)$/.test(cmd))return '';
+  const now=room.now()+(room.care.cloudOffset||0);
+  const summary=logHint(room.care.shop,now,storyDay(now)-Number(cmd.startsWith('昨天')));
+  return summary?cmd.slice(0,2)+'的小屋片段～\n'+summary+'。':'这天还没有可以回看的小屋记录。';
+}
