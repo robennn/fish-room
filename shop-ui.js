@@ -1,3 +1,4 @@
+import {momentPanel} from './shop-moments.js';
 import { navigation,drawLog } from './shop-log.js';
 import {dayLog} from './room-log.js';
 import { storyView,storyDay } from './room-story.js';
@@ -40,7 +41,7 @@ import { items, decorCatalog, placedDecor } from './room-values.js';
 
 const labels = {energy:'精力',fullness:'饱腹',hygiene:'清洁',inspiration:'灵感',mood:'心情'};
 const catalog = {tea:['🧋',6],cake:['🍰',8],soap:['🫧',8],pencils:['🖍️',12],flowers:['💐',12],whale:['🐳',24]};
-const errors = { ...townErrors, cafe_short:'店金不足，等下场结算后再升级吧。',cafe_max:'已升到最高级啦。',out_of_season:'这期故事已经结束，已更新日历。',recorded:'已经选过啦，纪念卡收好了。',running:'已经在陪伴中，请先结束这次陪伴。', finished:'这次陪伴已结束，请查看日历。', sealed:'已经有一封信在等你了。',written:'这张卡已经写过回信啦。',too_soon:'还没到拆信时间哦。', tasted:'这道点心已收录啦。', old_menu:'菜单已换新，请刷新再试。', lit:'今天的星图已经收录，奖励只领一次哦。', wrong_sky:'星图已变化，请刷新再试。', paid:'今天已经给过零花钱了。', bad_date:'请选择 1900 年起至今天的有效日期。', bond_locked:'亲密度还没达到这一章。', together_done:'今天已经约会过啦，明天再来吧。', bad_name:'请用 1～8 个汉字、字母或数字取名。', no_cat:'请先给小猫取名。', cat_rest:'让小猫歇一会儿吧。', early:'还没到奇遇地点。', home:'已经到家啦，可以打开行囊了。', pending:'先陪她走完这一趟，回来打开行囊吧。', limit:'今天的两趟旅行都出发了，明天再来吧。', away:'还在路上，等她回来再打开吧。', occupied:'已有一盆花在生长。', watered:'这盆花已经帮忙浇过了。', bloomed:'花已经开啦。', growing:'还没到开花的时候。', owned:'这件家具已经有了。', locked:'还没解锁这件摆设。', busy:'小屋正在同步，稍后再试。', stale:'背包刚有变化，已更新，请重新选择。', claimed:'今天已经领过了。', poor:'贝壳不够啦。', empty:'背包里没有这件礼物。', full:'这件礼物已经有 99 件啦。' };
+const errors = { moment_full:'已收藏 60 条，请先取消一条再试。', ...townErrors, cafe_short:'店金不足，等下场结算后再升级吧。',cafe_max:'已升到最高级啦。',out_of_season:'这期故事已经结束，已更新日历。',recorded:'已经选过啦，纪念卡收好了。',running:'已经在陪伴中，请先结束这次陪伴。', finished:'这次陪伴已结束，请查看日历。', sealed:'已经有一封信在等你了。',written:'这张卡已经写过回信啦。',too_soon:'还没到拆信时间哦。', tasted:'这道点心已收录啦。', old_menu:'菜单已换新，请刷新再试。', lit:'今天的星图已经收录，奖励只领一次哦。', wrong_sky:'星图已变化，请刷新再试。', paid:'今天已经给过零花钱了。', bad_date:'请选择 1900 年起至今天的有效日期。', bond_locked:'亲密度还没达到这一章。', together_done:'今天已经约会过啦，明天再来吧。', bad_name:'请用 1～8 个汉字、字母或数字取名。', no_cat:'请先给小猫取名。', cat_rest:'让小猫歇一会儿吧。', early:'还没到奇遇地点。', home:'已经到家啦，可以打开行囊了。', pending:'先陪她走完这一趟，回来打开行囊吧。', limit:'今天的两趟旅行都出发了，明天再来吧。', away:'还在路上，等她回来再打开吧。', occupied:'已有一盆花在生长。', watered:'这盆花已经帮忙浇过了。', bloomed:'花已经开啦。', growing:'还没到开花的时候。', owned:'这件家具已经有了。', locked:'还没解锁这件摆设。', busy:'小屋正在同步，稍后再试。', stale:'背包刚有变化，已更新，请重新选择。', claimed:'今天已经领过了。', poor:'贝壳不够啦。', empty:'背包里没有这件礼物。', full:'这件礼物已经有 99 件啦。' };
 function el(tag, cls, text='') {
   const node=document.createElement(tag);
   node.className=cls; node.textContent=text;
@@ -117,7 +118,12 @@ export function createShop(root, submit, picture) {
   const lights=el('div','pair-lights','✧ ︶ ☆ ︶ ✧ ︶ ☾ ︶ ✧ ︶ ☆ ︶ ✧');
   lights.setAttribute('aria-label','陪伴三十小时 · 窗边星灯');
   const log=el('button','','生活记录'),logView={};
-  log.onclick=()=>switchTab('log');
+  const timeline={};
+  function openTimeline(mode){
+    Object.assign(timeline,{mode,focus:null,respond:null,page:0,filter:'全部'});
+    switchTab('log');
+  }
+  log.onclick=()=>openTimeline(null);
   const menu=navigation(tabs,{log,store,story:storyTab,bag:pack,decor:decorate,garden:gardenTab,
     town:townTab,travel:travelTab,cat:catTab,bond:bondTab,album:albumTab,studio:studioTab,stars:starTab,kitchen:kitchenTab,
     post:postTab,mail:mailTab,company:companyTab,music:musicTab,awards:awardTab,surprises:surpriseTab,
@@ -187,6 +193,7 @@ export function createShop(root, submit, picture) {
         delete draft.value;
         feedback.textContent=action==='adopt'?item+'，欢迎回家！':'以后就叫你'+item+'啦。';
       }
+      else if(action==='moment')feedback.textContent='已同步到私人小屋。';
       else if(action==='town')feedback.textContent=({pause:'已暂停自主外出。',resume:'已恢复自主外出。',home:'已经回家啦。'})[item]||'出发啦，逛二十分钟。';
       else if(action==='growth')feedback.textContent=item==='off'?'已关闭偏好对聊天和日常的影响。':'已恢复偏好影响。';
       else if(action==='cafe'){
@@ -266,7 +273,7 @@ export function createShop(root, submit, picture) {
     if(fitting.mode===look.mode)delete fitting.mode;
     const away=trip&&now<trip.back;
     const encounter=away&&trip.event!=null&&!trip.choice&&now>=trip.at+(trip.back-trip.at)/3;
-    const key=JSON.stringify([tab,!!away,!!encounter,story?.stage,story?.choose,locationId,roomAtlas,tab==='cafe'&&shift(now).at,nextKey,calendar.date,look.season,trial,scene,state,packageInfo?.clue,notes,timeKey,ready,!!run,tab==='company'&&Math.floor((now+28800000)/86400000)]);
+    const key=JSON.stringify([tab,tab==='log'&&timeline.mode,!!away,!!encounter,story?.stage,story?.choose,locationId,roomAtlas,tab==='cafe'&&shift(now).at,nextKey,calendar.date,look.season,trial,scene,state,packageInfo?.clue,notes,timeKey,ready,!!run,tab==='company'&&Math.floor((now+28800000)/86400000)]);
     if(key===rendered || ((tab==='cat'||tab==='bond') && !busy && grid.querySelector('input:focus'))) return;
     rendered=key;
     wallet.textContent='🐚  '+state.shells+' 枚贝壳';
@@ -285,7 +292,15 @@ export function createShop(root, submit, picture) {
     menu(tab,pending);
     help.hidden=!['store','bag'].includes(tab);
     grid.replaceChildren();
-    if(tab==='log')return drawLog(grid,d=>dayLog(state,now,d),storyDay(now),logView,switchTab,pending);
+    if(tab==='log'){
+      if(timeline.mode)return momentPanel(grid,state,now,timeline,act,picture,()=>openTimeline(null));
+      const logBody=el('div','moment-log-body');grid.append(logBody);
+      drawLog(logBody,d=>dayLog(state,now,d),storyDay(now),logView,switchTab,pending);
+      const shortcuts=el('div','moment-shortcuts');
+      const feed=el('button','','她的朋友圈'),photos=el('button','','生活相册');
+      feed.onclick=()=>openTimeline('feed');photos.onclick=()=>openTimeline('photos');
+      shortcuts.append(feed,photos);grid.prepend(shortcuts);return;
+    }
     if(tab==='story')return drawStory(grid,state,now,act,value=>{
       switchTab(value);grid.scrollIntoView({block:'start'});
     });
@@ -309,7 +324,9 @@ export function createShop(root, submit, picture) {
     if(tab==='kitchen') return drawKitchen(grid,state,now,act,cooking);
     if(tab==='stars') return drawStars(grid,state,now,act,game);
     if(tab==='studio') return drawStudio(grid,state,now,act,studio);
-    if(tab==='album'){drawAlbum(grid,state,now,act,album);grid.prepend(residentBook(state,now,album));return;}
+    if(tab==='album'){drawAlbum(grid,state,now,act,album);const link=el('button','moment-entry','生活相册 · 查看与收藏');
+      link.onclick=()=>openTimeline('photos');
+      grid.prepend(link,residentBook(state,now,album));return;}
     if(tab==='bond') return drawBond(grid,state,now,act,book);
     if(tab==='cat') return catPanel(grid,state.cat,now,act,draft);
     if(tab==='town')return drawTown(grid,state,now,townView,switchTab,act);

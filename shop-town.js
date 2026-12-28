@@ -1,6 +1,9 @@
 import {available,currentVisit,visitText,places,business,whereabouts} from './room-town.js';
 
-let source=id=>Promise.resolve('/room/'+id+'.png');
+// Use one cache key per desktop page load. Mobile supplies private blob URLs.
+const artVersion=Date.now();
+let source=id=>Promise.resolve('/room/'+id+'.png?v='+artVersion);
+export const townSource=id=>source(id);
 export function setTownSource(load){source=load;}
 function el(tag,cls,text=''){
   const n=document.createElement(tag);

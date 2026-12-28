@@ -614,3 +614,27 @@ body.treasure-view .stats{display:none}
 .town-live:not([hidden])~.room-decor{visibility:hidden}
 .town-live[hidden]{display:none}
 
+
+.moment-shortcuts,.private-feed,.shell-grid .moment-entry{grid-column:1/-1;min-width:0}
+.moment-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.moment-shortcuts button,.shell-grid .moment-entry{background:#e2f1ee;color:#285c60;border:1px solid #bddfd8;padding:12px}
+.private-feed{padding:14px;border:1px solid #cddfde;border-radius:18px;background:linear-gradient(155deg,#e2f3f1,#fff8ec 460px);color:#294858;font-size:14px}
+.moment-heading,.moment-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.moment-heading{justify-content:space-between;margin-bottom:5px}
+.moment-heading strong{font:700 20px Georgia,serif;letter-spacing:.05em}
+.private-feed small{font-size:12px;line-height:1.7;color:#506978}
+.private-feed button{min-height:34px;font-size:13px;background:#ffffffd9;color:#315660;border:1px solid #cedfdd;padding:5px 10px;border-radius:12px}
+.private-feed button[aria-pressed=true]{background:#296966;color:white;border-color:#296966}
+.moment-actions{margin:9px 0}
+.moment-card{background:#fffefa;display:grid;grid-template-columns:minmax(110px,33%) 1fr;align-items:start;gap:14px;padding:12px;margin:12px 0;border-radius:15px;box-shadow:0 4px 16px #325a6810;border:1px solid #e5dfd1}
+.moment-copy p,.moment-empty{font-size:14px;line-height:1.75;margin:5px 0;overflow-wrap:anywhere}
+.moment-copy .moment-with{color:#945032}
+.moment-dialogue{white-space:pre-line;line-height:1.8;background:#f2f5ef;padding:8px 10px;border-radius:10px}
+.moment-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 16px}
+.private-feed button.moment-photo{display:block;position:relative;width:100%;padding:0;overflow:hidden;aspect-ratio:1;background-color:#e3eeeb;background-repeat:no-repeat;border:0}
+.private-feed .moment-photo span{position:absolute;inset:auto 0 0;padding:16px 3px 5px;background:linear-gradient(transparent,#123149e0);color:#fff;font-size:12px;line-height:1.4}
+.moment-large{grid-template-columns:1fr}
+.moment-large .moment-photo{max-width:520px;margin:auto}
+@media(max-width:560px){.moment-card{grid-template-columns:1fr;gap:8px}.private-feed{padding:9px}.moment-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.private-feed button{min-height:38px}}
+
+.moment-log-body{grid-column:1/-1;min-width:0}
