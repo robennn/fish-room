@@ -34,7 +34,10 @@ export function navigation(tabs,buttons,go){
       b.setAttribute('aria-pressed',String(i===index));
       b.setAttribute('aria-label',name+(pending?'，有待处理事项':''));
       b.classList.toggle('pending',pending);
-      for(const id of ids)buttons[id].setAttribute('aria-pressed',String(id===active));
+      for(const id of ids){
+        buttons[id].setAttribute('aria-pressed',String(id===active));
+        buttons[id].classList.toggle('pending',attention.has(id));
+      }
     });
   };
 }

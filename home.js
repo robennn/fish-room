@@ -1,4 +1,5 @@
-import {roomLight} from './room-weather.js';
+import {setPhotoSource} from './shop-moments.js';
+import {roomLight,dayPeriod} from './room-weather.js';
 import {visitQueue} from './sync.js';
 import {setTownSource} from './shop-town.js';
 import { innerView } from './room-inner.js';
@@ -19,18 +20,26 @@ const scenes = ['reading','tea','rest','chat','voice','diary'];
 const fields = {fullness:'饱腹度',energy:'精力',mood:'心情',hygiene:'清洁度',longing:'思念值',inspiration:'灵感'};
 let rooms=null,light;
 const pictures=new Map(), retry=new Map();
+const fetching=new Map();
+function sheetUrl(id){
+  if(pictures.has(id))return Promise.resolve(pictures.get(id));
+  if(!fetching.has(id))fetching.set(id,privateArt(id).then(blob=>{
+    if(!session||closing)throw Error('closed');
+    const src=URL.createObjectURL(blob);
+    pictures.set(id,src);
+    return src;
+  }).finally(()=>fetching.delete(id)));
+  return fetching.get(id);
+}
+setPhotoSource(sheetUrl);
 function selectArt(next){
   light=next;
   for(const sheet of ['atlas','rooms']){
     if(sheet==='rooms'&&!(data.shop?.bond>=20))continue;
     const id=sheet+'-'+next;
     if(pictures.has(id)||Date.now()<retry.get(id))continue;
-    pictures.set(id,null);
-    privateArt(id).then(blob=>{
-      if(!session||closing)return;
-      const src=URL.createObjectURL(blob);
-      pictures.set(id,src);
-      if(light===next)render();
+    sheetUrl(id).then(()=>{
+      if(!closing&&light===next)render();
     }).catch(()=>{
       pictures.delete(id);retry.set(id,Date.now()+30000);
       if(!closing&&light===next)$('notice').textContent='插画加载失败，稍后自动重试。';
@@ -106,7 +115,7 @@ function render() {
   $('atlas').style.transform = 'translate(' + (-index%3*100/3) + '%, ' + (-Math.floor(index/3)*50) + '%)';
   showShop(data.shop,scenes[index],at,{},wardrobe,task?null:current.space,rooms,task?task[1]:current.title,current);
   renderDecor($('decor'),scenes[index],data.shop?.decor,data.shop?.garden,at,data.shop?.cat,data.shop?.relationship?.weather);
-  $('clock').textContent = clock(at);
+  $('clock').textContent = dayPeriod(at)+' '+clock(at);
   $('origin').textContent = traveling ? '虚拟出游' : task ? '实时活动' : current.autonomous ? '自己选的' : '小屋日常';
   $('activity').textContent = traveling ? current.title : task ? task[1] : current.title;
   $('detail').textContent = traveling ? (task ? '旅途中也在处理消息或任务。' : current.description) : task ? '等忙完了，再接着做手边的小事。' : current.description;

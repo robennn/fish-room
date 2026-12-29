@@ -119,8 +119,8 @@ export function createShop(root, submit, picture) {
   lights.setAttribute('aria-label','陪伴三十小时 · 窗边星灯');
   const log=el('button','','生活记录'),logView={};
   const timeline={};
-  function openTimeline(mode){
-    Object.assign(timeline,{mode,focus:null,respond:null,page:0,filter:'全部'});
+  function openTimeline(mode,filter='全部'){
+    Object.assign(timeline,{mode,focus:null,respond:null,page:0,filter});
     switchTab('log');
   }
   log.onclick=()=>openTimeline(null);
@@ -193,6 +193,7 @@ export function createShop(root, submit, picture) {
         delete draft.value;
         feedback.textContent=action==='adopt'?item+'，欢迎回家！':'以后就叫你'+item+'啦。';
       }
+      else if(action==='moment_read')feedback.textContent='已读状态已同步。';
       else if(action==='moment'){
         if(item[13]==='+'){
           const id=item.slice(0,13);
@@ -241,7 +242,7 @@ export function createShop(root, submit, picture) {
       else if(action==='buy') feedback.textContent=items[item][0]+'已装进背包。';
       else feedback.textContent='「'+items[item][3]+'」  ♡ +'+bond(item);
       return status;
-    } catch { feedback.textContent=action==='moment'?'未确认是否已同步，请先刷新查看。':'暂时无法确认结果，请刷新后查看背包。'; }
+    } catch { feedback.textContent=action.startsWith('moment')?'未确认是否已同步，请先刷新查看。':'暂时无法确认结果，请刷新后查看背包。'; }
     finally { busy=false; root.inert=false; }
   }
   function bond(id) { return catalog[id][1]===24 ? 3 : catalog[id][1]===12 ? 2 : 1; }
@@ -294,6 +295,8 @@ export function createShop(root, submit, picture) {
     pack.textContent='背包 · '+count;
     travelTab.textContent=trip?(!away?'打开行囊':encounter?'有奇遇':'旅行中'):'外出探索';
     const pending=new Map();
+    const unread=Object.values(state.relationship?.moments?.posts||{}).filter(p=>p.fresh||p.comments?.some(c=>c.fresh)).length;
+    if(unread)pending.set('log','查看 '+unread+' 条未读动态或回复');
     if(story?.choose||story?.ready)pending.set('story',story.choose?'选今日故事':'收下故事礼物');
     if(run)pending.set('company','查看陪伴进度');
     if(trip&&(!away||encounter))pending.set('travel',travelTab.textContent);
@@ -305,9 +308,10 @@ export function createShop(root, submit, picture) {
     if(tab==='log'){
       if(timeline.mode)return momentPanel(grid,state,now,timeline,act,picture,()=>openTimeline(null));
       const logBody=el('div','moment-log-body');grid.append(logBody);
-      drawLog(logBody,d=>dayLog(state,now,d),storyDay(now),logView,switchTab,pending);
+      drawLog(logBody,d=>dayLog(state,now,d),storyDay(now),logView,id=>id==='log'?openTimeline('feed','未读'):switchTab(id),pending);
       const shortcuts=el('div','moment-shortcuts');
       const feed=el('button','','她的朋友圈'),photos=el('button','','生活相册');
+      if(unread){feed.dataset.unread=String(unread);feed.setAttribute('aria-label','她的朋友圈，'+unread+' 条未读');}
       feed.onclick=()=>openTimeline('feed');photos.onclick=()=>openTimeline('photos');
       shortcuts.append(feed,photos);grid.prepend(shortcuts);return;
     }

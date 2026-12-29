@@ -660,3 +660,7 @@ body.treasure-view .stats{display:none}
 .moment-editor .moment-actions{justify-content:space-between;margin:6px 0}
 .private-feed .moment-editor button{background:#24605c;color:white;padding:8px 15px}
 .moment-editor button:disabled{opacity:.5}
+
+.moment-shortcuts button[data-unread]::after{content:attr(data-unread);display:inline-block;background:#b73847;color:white;border-radius:12px;padding:2px 6px;min-width:12px;margin-left:6px;font-size:12px}
+.private-feed button.feed-unread{background:#fff0eb;color:#a33340;border:1px solid #f1c5bd}
+.home-links button.pending::before{content:'● ';color:#c6434d;font-size:10px}

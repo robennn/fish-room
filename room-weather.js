@@ -45,3 +45,10 @@ export function weatherDetail(sky,title){
   return [parts.join('　'),sun,title&&'此刻 · '+title,'「'+line+'」',
     w.source+' · '+(sky.today?'':'昨天 ')+clockAt(w.at)+' 观测'+(sky.cached?' · 上次记录':'')].filter(Boolean).join('\n');
 }
+
+// Clock words describe local time. Solar phases only control the illustration.
+export function dayPeriod(at){
+  const min=minute(clockAt(at));
+  return min<300?'凌晨':min<480?'清晨':min<660?'上午':min<780?'中午':
+    min<1020?'下午':min<1140?'傍晚':min<1380?'晚上':'深夜';
+}
