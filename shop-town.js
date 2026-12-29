@@ -76,6 +76,60 @@ export function drawTown(grid,shop,at,view,go,act,here=whereabouts(shop,at)){
 }
 
 import {residents,relation,meeting} from './room-residents.js';
+let portraits;
+function portraitSheet(){
+  return portraits??=source('residents').then(async url=>{
+    const img=new Image();
+    img.src=url;
+    await img.decode();
+    return img;
+  }).catch(error=>{portraits=null;throw error;});
+}
+
+// Crop before downsampling so neighbouring tiles never bleed into a portrait.
+export function paintPortrait(canvas,sheet,id,size){
+  const tile=sheet.naturalWidth/3;
+  canvas.width=canvas.height=Math.min(tile,size);
+  const ctx=canvas.getContext('2d');
+  ctx.imageSmoothingEnabled=true;
+  ctx.imageSmoothingQuality='high';
+  ctx.drawImage(sheet,id%3*tile,Math.floor(id/3)*tile,tile,tile,0,0,canvas.width,canvas.height);
+}
+function zoomPortrait(id,pick){
+  const dialog=el('dialog','resident-zoom');
+  const caption=el('strong',''),close=el('button','','关闭');
+  const canvas=el('canvas',''),status=el('small','','正在加载原图…');
+  const previous=el('button','','上一位'),next=el('button','','下一位');
+  const nav=el('div','');
+  nav.append(previous,close,next);
+  dialog.append(caption,canvas,status,nav);
+  dialog.setAttribute('aria-label','居民高清头像');
+  function show(index){
+    id=(index+residents.length)%residents.length;
+    pick(id);
+    const p=residents[id];
+    caption.textContent=p.name+' · '+p.job;
+    canvas.setAttribute('aria-label',p.name+'的头像');
+    portraitSheet().then(sheet=>{
+      if(!dialog.open)return;
+      paintPortrait(canvas,sheet,id,512);
+      status.hidden=true;
+    }).catch(()=>{status.textContent='原图加载失败，请关闭后重试。';});
+  }
+  previous.onclick=()=>show(id-1);
+  next.onclick=()=>show(id+1);
+  close.onclick=()=>dialog.close();
+  dialog.onclick=e=>{if(e.target===dialog)dialog.close();};
+  dialog.onkeydown=e=>{
+    if(e.key==='ArrowLeft')previous.onclick();
+    if(e.key==='ArrowRight')next.onclick();
+  };
+  dialog.onclose=()=>dialog.remove();
+  document.body.append(dialog);
+  dialog.showModal();
+  close.focus();
+  show(id);
+}
 export function residentBook(shop,at,view){
   const town=shop.relationship?.town;
   const book=el('details','resident-book');
@@ -83,12 +137,19 @@ export function residentBook(shop,at,view){
   book.append(el('summary','','小镇居民图鉴 · 已认识 '+known+' / 6'));
   const deck=el('div','resident-deck'),info=el('div','resident-info');
   info.setAttribute('aria-live','polite');
+  const faces=[];
   const buttons=residents.map(p=>{
     const b=el('button','resident-cell');
-    const face=el('div','resident-face');
-    face.style.backgroundPosition=(p.id%3)*50+'% '+Math.floor(p.id/3)*100+'%';
+    const face=el('canvas','resident-face');
+    face.setAttribute('aria-hidden','true');
+    face.width=face.height=110;
+    faces.push(face);
+    b.setAttribute('aria-label',p.name+'，查看档案');
+    face.title='点击查看高清头像';
+    face.onclick=e=>{e.stopPropagation();zoomPortrait(p.id,pick);};
     b.append(face,el('strong','',p.name),el('small','',relation(town?.friends?.[p.id]?.count)));
     b.onclick=()=>pick(p.id);
+    b.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();zoomPortrait(p.id,pick);}};
     deck.append(b);return b;
   });
   function pick(id){
@@ -109,7 +170,11 @@ export function residentBook(shop,at,view){
   const retry=el('button','','重新加载头像');
   async function load(){
     retry.hidden=true;
-    try{const url=await source('residents');book.style.setProperty('--portraits','url("'+url+'")');}
+    try{
+      const sheet=await portraitSheet();
+      const size=Math.ceil(110*(window.devicePixelRatio||1));
+      faces.forEach((face,id)=>paintPortrait(face,sheet,id,size));
+    }
     catch{retry.hidden=false;}
   }
   retry.onclick=load;retry.hidden=true;
