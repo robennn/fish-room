@@ -112,7 +112,7 @@ export function createShop(root, submit, picture) {
   help.append(el('summary','','贝壳和礼物怎么用？'),el('p','','初始 30 枚，每天可领 12 枚。每天前 3 次有效摸头各得 2 枚，北京时间零点重置。购买后从背包送出，亲密度永久增加，其他加成在两小时内逐渐消退，同一属性取最高值，上限 100。'));
   const climate=el('div','room-climate'), weather=el('summary','');
   const forecast=el('details','room-forecast'),detail=el('div','weather-detail');
-  let activityTitle='';
+  let activityTitle='',routine,shopTag;
   forecast.append(weather,detail);
   climate.append(forecast,position);
   const lights=el('div','pair-lights','✧ ︶ ☆ ︶ ✧ ︶ ☾ ︶ ✧ ︶ ☆ ︶ ✧');
@@ -256,7 +256,8 @@ export function createShop(root, submit, picture) {
     const trip=state.journey?.trip;
     const cat=tab==='cat' ? catView(state.cat,now) : null;
     showTown(state,now);
-    position.textContent='⌖ '+whereabouts(state,now).name;
+    const location=whereabouts(state,now,routine);
+    position.textContent='⌖ '+location.name;
     const timeKey=tab==='town'?Math.floor(now/60000):(tab==='kitchen'||tab==='stars'||tab==='bond'||tab==='album'||tab==='studio')?Math.floor((now+28800000)/86400000):tab==='cat' ? cat : tab==='travel' ? [Math.floor(now/30000),trip && now>=trip.back,trip && now>=trip.at+(trip.back-trip.at)/3] : tab==='garden'&&state.garden?.pot ? [Math.floor(now/60000),now>=state.garden.pot.ready] : null;
     const ready=mailView(state,now).pending?.ready;
     mailTab.textContent=ready?'✉ 有信可拆':'时光信箱';
@@ -273,7 +274,7 @@ export function createShop(root, submit, picture) {
     if(fitting.mode===look.mode)delete fitting.mode;
     const away=trip&&now<trip.back;
     const encounter=away&&trip.event!=null&&!trip.choice&&now>=trip.at+(trip.back-trip.at)/3;
-    const key=JSON.stringify([tab,tab==='log'&&timeline.mode,!!away,!!encounter,story?.stage,story?.choose,locationId,roomAtlas,tab==='cafe'&&shift(now).at,nextKey,calendar.date,look.season,trial,scene,state,packageInfo?.clue,notes,timeKey,ready,!!run,tab==='company'&&Math.floor((now+28800000)/86400000)]);
+    const key=JSON.stringify([tab,tab==='log'&&timeline.mode,tab==='log'&&!!picture.src,!!away,!!encounter,story?.stage,story?.choose,locationId,roomAtlas,tab==='cafe'&&shift(now).at,nextKey,calendar.date,look.season,trial,scene,shopTag||state,packageInfo?.clue,notes,timeKey,ready,!!run,tab==='company'&&Math.floor((now+28800000)/86400000)]);
     if(key===rendered || ((tab==='cat'||tab==='bond') && !busy && grid.querySelector('input:focus'))) return;
     rendered=key;
     wallet.textContent='🐚  '+state.shells+' 枚贝壳';
@@ -329,7 +330,7 @@ export function createShop(root, submit, picture) {
       grid.prepend(link,residentBook(state,now,album));return;}
     if(tab==='bond') return drawBond(grid,state,now,act,book);
     if(tab==='cat') return catPanel(grid,state.cat,now,act,draft);
-    if(tab==='town')return drawTown(grid,state,now,townView,switchTab,act);
+    if(tab==='town')return drawTown(grid,state,now,townView,switchTab,act,location);
     if(tab==='travel') return drawTravel(grid,state.journey||{},now,act);
     if(tab==='garden') return drawGarden(grid,state.garden||{},now,act);
     if(tab==='decor') return drawDecor();
@@ -347,8 +348,9 @@ export function createShop(root, submit, picture) {
       grid.append(cell);
     }
   }
-  return (stateValue,currentScene,at=Date.now(),localNotes={},wardrobeSrc='/room/wardrobe.png',space,src='/room/rooms.png',title='')=>{
-    activityTitle=title;
+  return (stateValue,currentScene,at=Date.now(),localNotes={},wardrobeSrc='/room/wardrobe.png',space,src='/room/rooms.png',title='',scheduled,version)=>{
+    shopTag=version;
+    routine=scheduled;activityTitle=title;
     locationId=space;roomAtlas=src;showSpace(space,src);
     atlas=wardrobeSrc; notes=localNotes; now=at; scene=currentScene; state=stateValue; root.hidden=!state; draw(); };
 }

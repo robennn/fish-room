@@ -17,8 +17,7 @@ function art(place){
   n.setAttribute('aria-hidden','true');
   return n;
 }
-export function drawTown(grid,shop,at,view,go,act){
-  const here=whereabouts(shop,at);
+export function drawTown(grid,shop,at,view,go,act,here=whereabouts(shop,at)){
   const panel=el('section','town-guide'),board=el('div','town-blocks');
   const title=el('div','town-header'),focus=el('button','town-focus','她在 · '+here.name);
   title.append(el('strong','','潮汐小镇'),focus);

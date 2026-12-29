@@ -1,3 +1,4 @@
+import {visitQueue} from './sync.js';
 import {setTownSource} from './shop-town.js';
 import { innerView } from './room-inner.js';
 import { renderDecor } from './shop-decor.js';
@@ -41,7 +42,7 @@ async function loadWardrobe(){
   }catch{retryAfter=Date.now()+60000;$('notice').textContent='试衣图暂未加载，稍后自动重试。';}
   finally{loadingWardrobe=false;}
 }
-let session, data, offset, image, timer, busy = false, message, lastPlan;
+let session, data, offset, image, timer, closing=false, loadingAtlas=false, message, lastPlan;
 const bars = {};
 for (const [key,label] of Object.entries(fields)) {
   const cell = document.createElement('div'), line = document.createElement('label');
@@ -70,21 +71,23 @@ setScenerySource(async()=>{
   sceneryUrl=URL.createObjectURL(await privateArt('travel'));
   return sceneryUrl;
 });
+const visit=visitQueue(syncRoom,pending=>{$('pat').disabled=pending;});
 const showShop = createShop($('shop'),order=>visit(false,order),$('atlas'));
 function render() {
   const at = Date.now()+offset;
   const stats = careValues({bond:data.local+data.remote,chat:data.chat,pat:data.pat,gifts:data.shop?.gifts},at);
-  const {routine:current,upcoming}=roomSchedule(data.shop?.journey,at,{...data.shop,pat:data.pat,chat:data.chat,bond:data.local+data.remote});
+  const life={...data.shop,pat:data.pat,chat:data.chat,bond:data.local+data.remote};
+  const {routine:current,upcoming}=roomSchedule(data.shop?.journey,at,life);
   showJourney(backdrop,data.shop?.journey,at);
   const recent = data.seen > 0 && at-data.seen < 75000;
   const task = recent && live[data.live];
-  const inner=innerView({...data.shop,pat:data.pat,chat:data.chat,bond:stats.bond},at,task?{}:current);
+  const inner=innerView(life,at,task?{}:current);
   $('feeling').textContent='♡ '+inner.mood;
   $('thought').textContent=inner.thought;
   const traveling = current.id==='travel';
   const index = scenes.indexOf(task ? task[0] : current.scene);
   $('atlas').style.transform = 'translate(' + (-index%3*100/3) + '%, ' + (-Math.floor(index/3)*50) + '%)';
-  showShop(data.shop,scenes[index],at,{},wardrobe,task?null:current.space,rooms,task?task[1]:current.title);
+  showShop(data.shop,scenes[index],at,{},wardrobe,task?null:current.space,rooms,task?task[1]:current.title,current);
   renderDecor($('decor'),scenes[index],data.shop?.decor,data.shop?.garden,at,data.shop?.cat,data.shop?.relationship?.weather);
   $('clock').textContent = clock(at);
   $('origin').textContent = traveling ? '虚拟出游' : task ? '实时活动' : current.autonomous ? '自己选的' : '小屋日常';
@@ -103,6 +106,7 @@ function render() {
       row.className = 'item'; time.textContent = clock(item.since); row.append(time,item.title); return row;
     }));
   }
+  return current;
 }
 async function api(route, body) {
   const headers = {apikey};
@@ -114,36 +118,45 @@ async function api(route, body) {
     res.status === 403 ? '当前账号没有小屋权限。' : '暂时无法同步，请检查网络或小屋配置。');
   return route.startsWith('/storage/') ? res.blob() : res.json();
 }
-async function visit(pat = false, order = null) {
-  if (busy || !session) return 'busy';
-  busy = $('pat').disabled = true;
+async function loadAtlas(){
+  if(image||loadingAtlas||closing)return;
+  loadingAtlas=true;
+  try{
+    const blob=await privateArt('atlas').catch(()=>api('/storage/v1/object/authenticated/fish-home/room-atlas.png'));
+    if(!session||closing)return;
+    image=URL.createObjectURL(blob);
+    $('atlas').src=image;
+    $('atlas').hidden=false;
+    render();
+  }catch{if(!closing)$('notice').textContent='插画暂未加载，稍后自动重试。';}
+  finally{loadingAtlas=false;}
+}
+async function syncRoom(pat,order) {
+  if(!session||closing)return 'busy';
   try {
     if (session.expires_at * 1000 < Date.now()+60000) {
       session = await api('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token});
     }
+    if(closing)return 'busy';
     data = order ? await api('/rest/v1/rpc/fish_shop',order) : await api('/rest/v1/rpc/fish_visit',{do_pat:pat});
+    if(closing)return 'busy';
     offset = data.now - Date.now();
-    render();
+    const current=render();
     $('login').hidden = true; $('home').hidden = $('exit').hidden = false;
     $('notice').textContent = '';
     if (pat) {
-      const rest = ['sleep','nap'].includes(roomSchedule(data.shop?.journey,data.now).routine.id);
+      const rest = ['sleep','nap'].includes(current.id);
       $('reply').textContent = data.rewarded ? (rest ? '唔……蹭蹭你的手。' : '嘿嘿，再靠近一点。') + ' ♡ +1' + (data.bonus ? ' 贝壳 +2' : '') : '头发要揉乱啦，等一会儿再来嘛。';
       clearTimeout(message); message = setTimeout(()=>{ $('reply').textContent=''; },4000);
     }
+    void loadAtlas();
     void loadWardrobe().then(loadRooms);
-    if (order) return data.status;
-    if (!image) {
-      const blob = await privateArt('atlas').catch(()=>api('/storage/v1/object/authenticated/fish-home/room-atlas.png'));
-      if(!session)return;
-      image = URL.createObjectURL(blob);
-      $('atlas').src = image; $('atlas').hidden = false; render();
-    }
+    if(order)return data.status;
   } catch (e) {
     if (order) throw e;
     $('notice').textContent = data && !image ? '插画暂未加载，请检查私有存储。' :
       (data ? '显示上次记录。' : '') + (e.name === 'Error' ? e.message : '网络连接中断，请稍后重试。');
-  } finally { busy = $('pat').disabled = false; }
+  }
 }
 $('login').onsubmit = async event => {
   event.preventDefault();
@@ -159,7 +172,7 @@ $('login').onsubmit = async event => {
 };
 $('pat').onclick = ()=>visit(true);
 $('exit').onclick = async () => {
-  clearInterval(timer);
+  closing=true;clearInterval(timer);
   $('home').hidden = true;
   for(const art of townArt.values())art.then(url=>URL.revokeObjectURL(url)).catch(()=>{});
   townArt.clear();

@@ -19,8 +19,7 @@ export function business(place,at){
   const clock=h=>String(h).padStart(2,'0')+':00';
   return {open,label:place.id===4?'随时回家':(open?(place.id===1?'开放中':'营业中'):'已关闭')+' · '+clock(place.open)+'–'+clock(place.close)};
 }
-export function whereabouts(shop,at){
-  const s=roomSchedule(shop.journey,at,shop).routine;
+export function whereabouts(shop,at,s=roomSchedule(shop.journey,at,shop).routine){
   if(s.id==='town'){const id=currentVisit(shop,at).place;return {id,name:places[id].name};}
   if(s.id==='travel')return {id:null,name:routes[s.activityId].name,tab:'travel'};
   if(s.activityId==='lane-walk')return {id:null,name:'小屋附近的小巷'};

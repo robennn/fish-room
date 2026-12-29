@@ -78,3 +78,13 @@ export function momentsCommand(room,text){
   const rows=moments(room.care.shop,room.now()+(room.care.cloudOffset||0)).slice(0,3);
   return rows.length?rows.map(p=>p.day.slice(5)+' '+p.time+' · '+p.place+'\n'+p.text).join('\n\n'):'还没留下小屋动态呢。';
 }
+
+export function momentsHint(shop,now,query){
+  if(!/朋友圈|生活照|相册|动态|点了?赞|收藏的照片/.test(query))return '';
+  const selected=moments(shop,now).filter(p=>
+    (!/点了?赞/.test(query)||p.liked)&&(!/收藏/.test(query)||p.saved)&&(!/评论|回应/.test(query)||p.reply));
+  if(!selected.length)return '当前小屋存档中没有匹配的私人动态，别猜是哪一条。';
+  const rows=selected.slice(0,3).map(p=>p.day+' '+p.time+' '+p.place+' '+p.text+
+    (p.liked?'（已赞）':'')+(p.saved?'（已收藏）':'')+(p.reply?' 小屋预设回应「'+replies[p.reply]+'」':''));
+  return '匹配的小屋私人动态，按动态发布时间倒序，非操作时间。仅虚拟插画，未发到真实朋友圈。\n'+rows.join('\n');
+}
