@@ -1,3 +1,4 @@
+import {errand} from './room-personal.js';
 import {roomSchedule,routes} from './room-travel.js';
 import {residentReply} from './room-residents.js';
 import {spaces} from './room-spaces.js';
@@ -61,6 +62,9 @@ export function nextOuting(shop,at){
   if(last?.day===d&&Math.floor((last.at+28800000)%86400000/60000)>=(m<720?600:930))return null;
   const stats=careValues(shop,at);
   if(stats.energy<45||stats.mood<35)return null;
+  const wish=errand(shop,at);
+  if(wish&&wish.place!==last?.place&&!available(shop,at,wish.place)&&
+    (m>=720||d%2===0))return wish.place;
   const favorite=({make:6,explore:7,care:2,quiet:0,taste:3,ritual:5})[growth(shop,at).top?.id]??[6,0,5,3][shop.studio?.favorite];
   const pool=[0,1,2,3,5,6,7,8,favorite,stats.mood>75?8:0,shop.studio?.wallet>=4?3:1]
     .filter(id=>id!=null&&id!==last?.place&&!available(shop,at,id));
@@ -69,7 +73,7 @@ export function nextOuting(shop,at){
 export const townErrors={town_time:'出发时间是 10:00–10:39 或 15:30–16:39，做故事时会错开。',town_busy:'已经有安排啦。',town_limit:'今天已经出门两次啦。',town_weather:'天气暂时不适合出门。',town_home:'已经回到小屋啦。'};
 export function visitText(v){
   return (v.mode==='pair'?'一起逛':v.mode==='gift'?'帮你挑礼物 · ':'去了')+places[v.place].name+
-    (v.cost?'，她花了 1 枚贝壳买'+({2:'花种',3:'面包',6:'画笔',8:'猫零食'})[v.place]:'');
+    (v.cost?'，她花了 1 枚贝壳买'+({0:'小镇故事书',2:'花种',3:'面包',6:'画笔',8:'猫零食'})[v.place]:'');
 }
 export async function townCommand(room,text){
   const s=room.care.shop,now=room.now()+(room.care.cloudOffset||0);

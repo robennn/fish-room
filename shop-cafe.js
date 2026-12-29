@@ -55,11 +55,13 @@ export function drawCafe(grid,shop,now,act,draft){
       upgrade.disabled=c.cash<cost;
       box.append(upgrade,el('small','','升级后每场多吸引 1 位客人，接待上限从 '+(12+3*c.level)+' 提高到 '+(15+3*c.level)+' 杯。'));
     }else box.append(el('small','','露台已经开张，店铺升满啦。'));
+    const personal=shop.relationship.personal;
+    if(personal)box.append(el('small','',personal.noShare?'零花分成已暂停。':'每日最多分成 10 店金，保留 720 店金。可在「她的生活 → 收支」管理。'));
     const log=el('div','cafe-book');
     log.append(el('strong','','营业账本 · 最近 21 场'));
     for(const r of ledger(c.log)){
       const line=el('div','');
-      line.append(el('span','',r.day+' · '+r.cups+' 杯'),el('span','','收入 '+r.income+' − 材料 '+r.expense),el('b','','净赚 '+r.net));
+      line.append(el('span','',r.day+' · '+r.cups+' 杯'),el('span','','收入 '+r.income+' − 材料 '+r.expense),el('b','','净赚 '+r.net+((personal?.log||[]).some(x=>x[1]==='share'&&cafeDate(x[0])===r.day)?' · 已分 10':'')));
       log.append(line);
     }
     box.append(log,button(c.paused?'重新营业':'暂停营业',()=>send(c.paused?'resume':'rest')));

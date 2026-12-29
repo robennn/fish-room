@@ -1,3 +1,4 @@
+import {chapter as serialChapter} from './room-personal.js';
 import {roomLight,dayPeriod} from './room-weather.js';
 import {places} from './room-town.js';
 import {residents,meeting} from './room-residents.js';
@@ -33,6 +34,11 @@ const shared={
 export const replies=['','好喜欢这张','下次一起呀','抱抱你'];
 export const answers=['','那就多看一眼，嘿嘿。','好呀，有你在就更好啦。','接住！再回你一个。'];
 function describe([at,type,key,id,chapter,mode]){
+  if(type==='serial'){
+    const c=serialChapter({volume:key,stage:id,pick:chapter});
+    if(c)return ['日常','小屋','atlas',id===4?5:0,'《'+c.name+'》第 '+(id+1)+' 天 · '+c.text];
+    return;
+  }
   if(type==='daily'&&key==='balcony-tea')return ['日常','海风阳台','rooms',1,'坐到阳台上，茶还暖着，风铃也跟着响。'];
   if(type==='daily'&&key==='yard-flowers')return ['日常','绣球庭院','rooms',3,'拿着小水壶，在花丛边多站了一会儿。'];
   if(type==='daily'&&Object.hasOwn(home,key)){
@@ -75,7 +81,7 @@ export function moments(shop,now){
     const unread=Boolean(post.fresh||comments.some(c=>c.fresh));
     const latest=Math.max(post.published||0,...comments.map(c=>c.answered||0));
     out.push({id,category,place,sheet,tile,text:post.caption||text,person,
-      captioned:!!post.caption,published:post.published,claimed:post.claimed,
+      serial:post.e[1]==='serial',captioned:!!post.caption,published:post.published,claimed:post.claimed,
       light:roomLight(Number(id),post.sky),weather:post.sky?.text||'',period:dayPeriod(Number(id)),unread,latest,day:date.slice(0,10),time:date.slice(11,16),
       comments,
       liked:post.liked===true,saved:post.saved===true,reply:replies[post.reply]?post.reply:0});

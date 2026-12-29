@@ -46,7 +46,7 @@ export function drawTown(grid,shop,at,view,go,act,here=whereabouts(shop,at)){
       const reason=available(shop,at,id);
       const visit=el('button','',reason||'一起去 · 20 分钟');
       visit.disabled=!!reason;visit.onclick=()=>act('town','pair'+id);info.append(visit);
-      if(!reason&&[2,3,6,8].includes(id)&&shop.studio?.wallet>=4)info.append(el('small','','她会花自己的 1 枚贝壳买一件小物。'));
+      if(!reason&&[0,2,3,6,8].includes(id)&&shop.studio?.wallet>=4&&!shop.relationship?.personal?.saving)info.append(el('small','','有需要时她会用自己的 1 枚贝壳买件小物，每天最多一次。'));
     }
     detail.replaceChildren(art(p),info);
   }

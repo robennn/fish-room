@@ -1,3 +1,4 @@
+import {drawPersonal} from './shop-personal.js';
 import { illustrate } from './shop-travel.js';
 import { interests, studioView, workPage, stamp } from './room-studio.js';
 
@@ -75,6 +76,7 @@ export function drawStudio(grid,shop,now,act,view){
     node('strong',info.top?'最近最拿手的是'+info.top.name:'从第一笔水彩开始'),
     node('span',stamp(s.next).slice(5,10)+' '+stamp(s.next-3600000).slice(11)+'  ·  '+info.next.title));
   wrap.append(head);
+  drawPersonal(wrap,shop,now,act,view);
   const levels=node('div','','studio-levels');
   for(const h of info.skills){
     const cell=node('div'),bar=node('progress');

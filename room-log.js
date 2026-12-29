@@ -1,3 +1,4 @@
+import {personalLine} from './room-personal.js';
 import {meeting} from './room-residents.js';
 import {visitText} from './room-town.js';
 import {clock,modes} from './room-company.js';
@@ -35,6 +36,10 @@ export function dayLog(shop,now,day=storyDay(now)){
   if(end<start)return [];
   const rows=[];
   const add=(at,kind,text,tab)=>{if(at>=start&&at<=end&&text)rows.push({at,kind,text,tab});};
+  for(const row of r.personal?.log||[]){
+    const kind=({chapter:'连载',use:'物品',share:'分成'})[row[1]];
+    if(kind)add(row[0],kind,personalLine(row),'studio');
+  }
   for(const v of r.town?.history||[]){
     add(v.at,'小镇',visitText(v),'town');
     if(v.chapter)add(v.at,'相遇',meeting(v.person,v.chapter),'town');
