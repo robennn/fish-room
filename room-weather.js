@@ -22,6 +22,14 @@ export function climateAt(at,w){
     label:w.text+' '+w.temp+'°C'};
 }
 
+// Match the static scene to local daylight, independently of what she is doing.
+export function roomLight(at,weather){
+  const sky=climateAt(at,weather);
+  if(sky.phase==='night')return 'night';
+  if(sky.rain||['overcast','fog','snow'].includes(sky.kind))return 'rain';
+  return sky.phase==='evening'?'evening':'day';
+}
+
 export function weatherDetail(sky,title){
   const w=sky.observation;
   if(!w)return '暂时没有两小时内的天气记录。光线按北京时间切换，恢复同步后自动更新。';

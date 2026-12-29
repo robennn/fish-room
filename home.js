@@ -1,3 +1,4 @@
+import {roomLight} from './room-weather.js';
 import {visitQueue} from './sync.js';
 import {setTownSource} from './shop-town.js';
 import { innerView } from './room-inner.js';
@@ -16,19 +17,32 @@ const live = {
 };
 const scenes = ['reading','tea','rest','chat','voice','diary'];
 const fields = {fullness:'饱腹度',energy:'精力',mood:'心情',hygiene:'清洁度',longing:'思念值',inspiration:'灵感'};
-let rooms=null,loadingRooms=false,roomsRetry=0;
-async function loadRooms(){
-  if(rooms||loadingRooms||Date.now()<roomsRetry||!(data?.shop?.bond>=20))return;
-  loadingRooms=true;
-  try{
-    const encoded=await api('/rest/v1/rpc/fish_spaces',{});
-    if(!encoded)throw Error('missing atlas');
-    const bytes=atob(encoded);
-    if(!session)return;
-    rooms=URL.createObjectURL(new Blob([Uint8Array.from(bytes,v=>v.charCodeAt(0))],{type:'image/png'}));
-    render();
-  }catch{roomsRetry=Date.now()+60000;$('notice').textContent='新房间插画稍后自动重试。';}
-  finally{loadingRooms=false;}
+let rooms=null,light;
+const pictures=new Map(), retry=new Map();
+function selectArt(next){
+  light=next;
+  for(const sheet of ['atlas','rooms']){
+    if(sheet==='rooms'&&!(data.shop?.bond>=20))continue;
+    const id=sheet+'-'+next;
+    if(pictures.has(id)||Date.now()<retry.get(id))continue;
+    pictures.set(id,null);
+    privateArt(id).then(blob=>{
+      if(!session||closing)return;
+      const src=URL.createObjectURL(blob);
+      pictures.set(id,src);
+      if(light===next)render();
+    }).catch(()=>{
+      pictures.delete(id);retry.set(id,Date.now()+30000);
+      if(!closing&&light===next)$('notice').textContent='插画加载失败，稍后自动重试。';
+    });
+  }
+  const src=pictures.get('atlas-'+next);
+  if(src&&src!==image){
+    image=src;
+    $('atlas').src=image;
+    $('atlas').hidden=false;
+  }
+  rooms=pictures.get('rooms-'+next)||null;
 }
 let wardrobe=null,loadingWardrobe=false,retryAfter=0;
 async function loadWardrobe(){
@@ -42,7 +56,7 @@ async function loadWardrobe(){
   }catch{retryAfter=Date.now()+60000;$('notice').textContent='试衣图暂未加载，稍后自动重试。';}
   finally{loadingWardrobe=false;}
 }
-let session, data, offset, image, timer, closing=false, loadingAtlas=false, message, lastPlan;
+let session, data, offset, image, timer, closing=false, message, lastPlan;
 const bars = {};
 for (const [key,label] of Object.entries(fields)) {
   const cell = document.createElement('div'), line = document.createElement('label');
@@ -64,6 +78,8 @@ async function privateArt(activity){
   const encoded=await api('/rest/v1/rpc/fish_painting',{activity});
   if(!session||!encoded)throw Error('missing image');
   const bytes=Uint8Array.from(atob(encoded),v=>v.charCodeAt(0));
+  if(String.fromCharCode(...bytes.slice(0,4))==='RIFF'&&String.fromCharCode(...bytes.slice(8,12))==='WEBP')
+    return new Blob([bytes],{type:'image/webp'});
   if(bytes[0]!==137||String.fromCharCode(...bytes.slice(1,4))!=='PNG')throw Error('invalid image');
   return new Blob([bytes],{type:'image/png'});
 }
@@ -75,6 +91,7 @@ const visit=visitQueue(syncRoom,pending=>{$('pat').disabled=pending;});
 const showShop = createShop($('shop'),order=>visit(false,order),$('atlas'));
 function render() {
   const at = Date.now()+offset;
+  selectArt(roomLight(at,data.shop?.relationship?.weather));
   const stats = careValues({bond:data.local+data.remote,chat:data.chat,pat:data.pat,gifts:data.shop?.gifts},at);
   const life={...data.shop,pat:data.pat,chat:data.chat,bond:data.local+data.remote};
   const {routine:current,upcoming}=roomSchedule(data.shop?.journey,at,life);
@@ -118,19 +135,6 @@ async function api(route, body) {
     res.status === 403 ? '当前账号没有小屋权限。' : '暂时无法同步，请检查网络或小屋配置。');
   return route.startsWith('/storage/') ? res.blob() : res.json();
 }
-async function loadAtlas(){
-  if(image||loadingAtlas||closing)return;
-  loadingAtlas=true;
-  try{
-    const blob=await privateArt('atlas').catch(()=>api('/storage/v1/object/authenticated/fish-home/room-atlas.png'));
-    if(!session||closing)return;
-    image=URL.createObjectURL(blob);
-    $('atlas').src=image;
-    $('atlas').hidden=false;
-    render();
-  }catch{if(!closing)$('notice').textContent='插画暂未加载，稍后自动重试。';}
-  finally{loadingAtlas=false;}
-}
 async function syncRoom(pat,order) {
   if(!session||closing)return 'busy';
   try {
@@ -149,8 +153,7 @@ async function syncRoom(pat,order) {
       $('reply').textContent = data.rewarded ? (rest ? '唔……蹭蹭你的手。' : '嘿嘿，再靠近一点。') + ' ♡ +1' + (data.bonus ? ' 贝壳 +2' : '') : '头发要揉乱啦，等一会儿再来嘛。';
       clearTimeout(message); message = setTimeout(()=>{ $('reply').textContent=''; },4000);
     }
-    void loadAtlas();
-    void loadWardrobe().then(loadRooms);
+    void loadWardrobe();
     if(order)return data.status;
   } catch (e) {
     if (order) throw e;
@@ -177,9 +180,10 @@ $('exit').onclick = async () => {
   for(const art of townArt.values())art.then(url=>URL.revokeObjectURL(url)).catch(()=>{});
   townArt.clear();
   if(sceneryUrl)URL.revokeObjectURL(sceneryUrl);
-  if(rooms)URL.revokeObjectURL(rooms);
+  for(const src of pictures.values())if(src)URL.revokeObjectURL(src);
+  pictures.clear();
   if(wardrobe)URL.revokeObjectURL(wardrobe);
-  if (image) URL.revokeObjectURL(image);
+
   try {
     await fetch(url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey,Authorization:'Bearer '+session.access_token},
       signal:AbortSignal.timeout(3000),redirect:'error'});

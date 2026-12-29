@@ -145,7 +145,7 @@ export function createShop(root, submit, picture) {
       copy.hidden=picture.hidden;
       if(picture.src && copy.src!==picture.src) copy.src=picture.src;
       copy.style.transform=picture.style.transform;
-    } else copy.className=picture.className;
+    } else {copy.className=picture.className;copy.style.backgroundImage=picture.style.backgroundImage;}
     const layout={...state.decor};
     if(trial) layout[trial]=true;
     renderDecor(layer,scene,layout,state.garden,now,state.cat,state.relationship?.weather);
@@ -283,7 +283,7 @@ export function createShop(root, submit, picture) {
     if(fitting.mode===look.mode)delete fitting.mode;
     const away=trip&&now<trip.back;
     const encounter=away&&trip.event!=null&&!trip.choice&&now>=trip.at+(trip.back-trip.at)/3;
-    const key=JSON.stringify([tab,tab==='log'&&timeline.mode,tab==='log'&&!!picture.src,!!away,!!encounter,story?.stage,story?.choose,locationId,roomAtlas,tab==='cafe'&&shift(now).at,nextKey,calendar.date,look.season,trial,scene,shopTag||state,packageInfo?.clue,notes,timeKey,ready,!!run,tab==='company'&&Math.floor((now+28800000)/86400000)]);
+    const key=JSON.stringify([tab,tab==='decor'&&(picture.src||picture.style.backgroundImage),tab==='log'&&timeline.mode,tab==='log'&&!!picture.src,!!away,!!encounter,story?.stage,story?.choose,locationId,roomAtlas,tab==='cafe'&&shift(now).at,nextKey,calendar.date,look.season,trial,scene,shopTag||state,packageInfo?.clue,notes,timeKey,ready,!!run,tab==='company'&&Math.floor((now+28800000)/86400000)]);
     if(key===rendered || (tab==='log' && timeline.mode && !busy && grid.querySelector('textarea:focus')) || ((tab==='cat'||tab==='bond') && !busy && grid.querySelector('input:focus'))) return;
     rendered=key;
     wallet.textContent='🐚  '+state.shells+' 枚贝壳';
