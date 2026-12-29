@@ -69,6 +69,7 @@ export function moments(shop,now){
     const [category,place,sheet,tile,text,person]=info;
     const date=new Date(Number(id)+28800000).toISOString();
     out.push({id,category,place,sheet,tile,text,person,day:date.slice(0,10),time:date.slice(11,16),
+      comments:Array.isArray(post.comments)?post.comments:[],
       liked:post.liked===true,saved:post.saved===true,reply:replies[post.reply]?post.reply:0});
   }
   return out.sort((a,b)=>Number(b.id)-Number(a.id));

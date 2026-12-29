@@ -193,7 +193,15 @@ export function createShop(root, submit, picture) {
         delete draft.value;
         feedback.textContent=action==='adopt'?item+'，欢迎回家！':'以后就叫你'+item+'啦。';
       }
-      else if(action==='moment')feedback.textContent='已同步到私人小屋。';
+      else if(action==='moment'){
+        if(item[13]==='+'){
+          const id=item.slice(0,13);
+          timeline.drafts?.delete(id);
+          if(timeline.respond===id)timeline.respond=null;
+          rendered=null;draw();
+        }
+        feedback.textContent='已同步到私人小屋。';
+      }
       else if(action==='town')feedback.textContent=({pause:'已暂停自主外出。',resume:'已恢复自主外出。',home:'已经回家啦。'})[item]||'出发啦，逛二十分钟。';
       else if(action==='growth')feedback.textContent=item==='off'?'已关闭偏好对聊天和日常的影响。':'已恢复偏好影响。';
       else if(action==='cafe'){
@@ -232,7 +240,8 @@ export function createShop(root, submit, picture) {
       else if(action==='claim') feedback.textContent='今天的 12 枚贝壳收好啦。';
       else if(action==='buy') feedback.textContent=items[item][0]+'已装进背包。';
       else feedback.textContent='「'+items[item][3]+'」  ♡ +'+bond(item);
-    } catch { feedback.textContent='暂时无法确认结果，请刷新后查看背包。'; }
+      return status;
+    } catch { feedback.textContent=action==='moment'?'未确认是否已同步，请先刷新查看。':'暂时无法确认结果，请刷新后查看背包。'; }
     finally { busy=false; root.inert=false; }
   }
   function bond(id) { return catalog[id][1]===24 ? 3 : catalog[id][1]===12 ? 2 : 1; }
@@ -275,7 +284,7 @@ export function createShop(root, submit, picture) {
     const away=trip&&now<trip.back;
     const encounter=away&&trip.event!=null&&!trip.choice&&now>=trip.at+(trip.back-trip.at)/3;
     const key=JSON.stringify([tab,tab==='log'&&timeline.mode,tab==='log'&&!!picture.src,!!away,!!encounter,story?.stage,story?.choose,locationId,roomAtlas,tab==='cafe'&&shift(now).at,nextKey,calendar.date,look.season,trial,scene,shopTag||state,packageInfo?.clue,notes,timeKey,ready,!!run,tab==='company'&&Math.floor((now+28800000)/86400000)]);
-    if(key===rendered || ((tab==='cat'||tab==='bond') && !busy && grid.querySelector('input:focus'))) return;
+    if(key===rendered || (tab==='log' && timeline.mode && !busy && grid.querySelector('textarea:focus')) || ((tab==='cat'||tab==='bond') && !busy && grid.querySelector('input:focus'))) return;
     rendered=key;
     wallet.textContent='🐚  '+state.shells+' 枚贝壳';
     claim.textContent=state.claimed ? '今日已领' : '领取今日 +12';

@@ -30,6 +30,7 @@ function photo(p,picture,open){
   load();return b;
 }
 export function momentPanel(grid,shop,now,view,act,picture,back){
+  const drafts=view.drafts??=new Map();
   const rows=moments(shop,now),panel=el('section','private-feed');
   grid.append(panel);
   function draw(){
@@ -59,17 +60,69 @@ export function momentPanel(grid,shop,now,view,act,picture,back){
       if(p.person)copy.append(el('small','moment-with','遇见了 '+p.person.name));
       const actions=el('div','moment-actions');
       const send=cmd=>act('moment',p.id+cmd);
+      const pending=p.comments.some(c=>c.state==='pending');
       actions.append(button(p.liked?'♥ 已赞':'♡ 喜欢',()=>send(p.liked?'unlike':'like'),p.liked),
         button(p.saved?'★ 已收藏':'☆ 收藏',()=>send(p.saved?'unsave':'save'),p.saved),
-        button('回应',()=>{view.respond=view.respond===p.id?null:p.id;draw();},view.respond===p.id));
+        pending?el('small','','等她回复中'):button(view.respond===p.id?'收起':'评论',()=>{
+          view.respond=view.respond===p.id?null:p.id;draw();
+          if(view.respond)panel.querySelector('textarea')?.focus();
+        },view.respond===p.id));
       copy.append(actions);
-      if(view.respond===p.id){
-        const menu=el('div','moment-actions');
-        for(let i=1;i<replies.length;i++)menu.append(button(replies[i],()=>{view.respond=null;send('r'+i);},p.reply===i));
-        if(p.reply)menu.append(button('撤回',()=>{view.respond=null;send('r0');}));
-        copy.append(menu);
+      const thread=el('div','moment-thread');
+      if(p.reply){
+        const old=el('div','moment-dialogue','你　'+replies[p.reply]+'\n她　'+answers[p.reply]);
+        old.append(button('撤回',()=>send('r0')));thread.append(old);
       }
-      if(p.reply)copy.append(el('div','moment-dialogue','你　'+replies[p.reply]+'\n她　'+answers[p.reply]));
+      const visible=pending||view.respond===p.id||view.more===p.id;
+      if(!visible&&p.comments.length>2)thread.append(button('展开全部 '+p.comments.length+' 条评论',()=>{view.more=p.id;draw();}));
+      if(!pending&&view.more===p.id&&view.respond!==p.id)thread.append(button('收起早前评论',()=>{view.more=null;draw();}));
+      for(const c of visible?p.comments:p.comments.slice(-2)){
+        const block=el('div','moment-comment');
+        const line=el('div','moment-by');
+        const date=new Date(c.at+28800000).toISOString().slice(5,16).replace('T',' ');
+        line.append(el('strong','','你'),el('small','',date),button('撤回',()=>send('-'+c.id)));
+        block.append(line,el('p','',c.text));
+        if(c.state==='done'){
+          const reply=el('div','moment-answer');
+          reply.append(el('strong','','大鱼仆'),el('p','',c.answer));
+          block.append(reply);
+        }else if(c.state==='failed'){
+          block.append(el('small','','回复生成失败 '));
+          if(!pending)block.append(button('重新回复',()=>send('?'+c.id)));
+        }else block.append(el('small','','已收到评论，电脑离线时会在上线后回复。'));
+        thread.append(block);
+      }
+      copy.append(thread);
+      if(view.respond===p.id&&!pending){
+        const form=el('div','moment-editor'),input=el('textarea','');
+        input.rows=3;input.maxLength=300;input.placeholder='想跟她说点什么？';
+        input.setAttribute('aria-label','写评论');
+        input.value=drafts.get(p.id)||'';
+        const count=el('small',''),error=el('small','');
+        error.setAttribute('role','status');
+        const submit=button('发送评论',async()=>{
+          const text=input.value.trim();
+          if(!text||pending||submit.disabled)return;
+          submit.disabled=true;
+          const status=await send('+'+text);
+          if(status!=='ok'){
+            error.textContent='未确认发送，请核对评论列表。';
+            update();
+          }
+        });
+        function update(){
+          count.textContent=input.value.length+' / 300';
+          submit.disabled=pending||!input.value.trim();
+        }
+        input.oninput=()=>{drafts.set(p.id,input.value);update();};
+        input.onkeydown=e=>{
+          if(!e.isComposing&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();submit.click();}
+        };
+        update();
+        const bar=el('div','moment-actions');
+        bar.append(count,submit);form.append(input,bar,error);
+        copy.append(form);
+      }
       article.append(photo(p,picture,()=>open(large?null:p)),copy);
       return article;
     }
@@ -101,7 +154,7 @@ export function momentPanel(grid,shop,now,view,act,picture,back){
         panel.append(controls);
       }
     }
-    panel.append(el('small','','保留最近 90 条，另可收藏 60 条。回应可修改或撤回。'));
+    panel.append(el('small','','保留最近 90 条，另可收藏 60 条。每条动态保留最近 12 条评论。评论由聊天 API 回复，撤回会一并移除回复。'));
   }
   draw();
 }

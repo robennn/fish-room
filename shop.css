@@ -645,3 +645,18 @@ body.treasure-view .stats{display:none}
 @media(max-width:560px){.moment-card{grid-template-columns:1fr;gap:8px}.private-feed{padding:9px}.moment-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.private-feed button{min-height:38px}}
 
 .moment-log-body{grid-column:1/-1;min-width:0}
+
+.moment-copy{min-width:0}
+.moment-comment,.moment-editor{border-top:1px solid #e8e5db;padding:10px 0 4px;overflow-wrap:anywhere}
+.moment-comment p{white-space:pre-wrap;margin:4px 0 7px}
+.moment-by{display:flex;align-items:center;gap:8px}
+.moment-by strong,.moment-answer strong{font-size:13px;color:#396864}
+.private-feed .moment-thread button{background:transparent;color:#526e74;padding:4px 6px;font-size:12px}
+.moment-by button{margin-left:auto}
+.moment-answer{padding:9px 12px;border-radius:4px 13px 13px;background:#edf5f1}
+.moment-answer p{margin-bottom:0}
+.moment-editor textarea{box-sizing:border-box;display:block;width:100%;resize:vertical;padding:10px;border:1px solid #b6ccc5;border-radius:10px;font:inherit;font-size:16px;line-height:1.5;color:#293f49;background:white}
+.moment-editor textarea:focus{outline:2px solid #417e76}
+.moment-editor .moment-actions{justify-content:space-between;margin:6px 0}
+.private-feed .moment-editor button{background:#24605c;color:white;padding:8px 15px}
+.moment-editor button:disabled{opacity:.5}
