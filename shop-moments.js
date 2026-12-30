@@ -1,3 +1,4 @@
+import {layout,artKey,artFile} from './room-art.js';
 import {moments,replies,answers} from './room-moments.js';
 import {scenery} from './shop-travel.js';
 import {townSource} from './shop-town.js';
@@ -12,19 +13,19 @@ function button(label,fn,pressed){
   if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));
   return b;
 }
-let loadSheet=id=>Promise.resolve('/room/'+id+'.webp');
+let loadSheet=id=>Promise.resolve('/room/'+artFile(id));
 export function setPhotoSource(source){loadSheet=source;}
 function photo(p,picture,open){
   const b=button('',open);
   b.className='moment-photo';
   b.setAttribute('aria-label',p.day+' '+p.place+'，查看插画');
-  const cols=p.sheet==='rooms'?2:3,rows=p.sheet==='town'?3:2;
+  const [cols,rows]=layout(p.sheet);
   b.style.backgroundSize=cols*102+'% '+rows*102+'%';
   b.style.backgroundPosition=(p.tile%cols)*100/(cols-1)+'% '+Math.floor(p.tile/cols)*100/(rows-1)+'%';
   const hint=el('i','','');b.append(hint);
   const load=async()=>{
     try{
-      const url=p.sheet==='town'?await townSource('town'):p.sheet==='travel'?(await scenery())?.src:await loadSheet(p.sheet+'-'+p.light);
+      const url=p.sheet==='town'?await townSource('town'):p.sheet==='travel'?(await scenery())?.src:await loadSheet(artKey(p.sheet,p.light));
       if(!url)throw Error();
       b.style.backgroundImage='url("'+url+'")';
       hint.textContent='';b.onclick=open;
@@ -100,7 +101,7 @@ export function momentPanel(grid,shop,now,view,act,picture,back){
         }else if(c.state==='failed'){
           block.append(el('small','','回复生成失败 '));
           if(!pending)block.append(button('重新回复',()=>send('?'+c.id)));
-        }else block.append(el('small','','已收到评论，电脑离线时会在上线后回复。'));
+        }else block.append(el('small','',now-c.at>90000?'还在等待电脑端处理，已保存，无需重发。':'已收到，正在等她回复。'));
         thread.append(block);
       }
       copy.append(thread);

@@ -1,3 +1,4 @@
+import {weekReview} from './room-log.js';
 import {momentPanel} from './shop-moments.js';
 import { navigation,drawLog } from './shop-log.js';
 import {dayLog} from './room-log.js';
@@ -178,9 +179,11 @@ export function createShop(root, submit, picture) {
   }
   claim.onclick=()=>act('claim','');
   async function act(action,item) {
-    if (busy || !state) return;
+    if (busy || !state) return 'busy';
     busy=true; root.inert=true;
+    feedback.setAttribute('role','status');
     feedback.textContent='正在确认…';
+    const waiting=setTimeout(()=>{feedback.textContent='网络响应较慢，正在确认，请勿重复操作。';},3500);
     try {
       if(action==='anniversary') delete book.date;
       const status=await submit({action,item,expected:state.revision});
@@ -247,7 +250,7 @@ export function createShop(root, submit, picture) {
       else feedback.textContent='「'+items[item][3]+'」  ♡ +'+bond(item);
       return status;
     } catch { feedback.textContent=(action.startsWith('moment')||action.startsWith('note_'))?'未确认是否已同步，请先刷新查看。':'暂时无法确认结果，请刷新后查看背包。'; }
-    finally { busy=false; root.inert=false; }
+    finally { clearTimeout(waiting);busy=false; root.inert=false; }
   }
   function bond(id) { return catalog[id][1]===24 ? 3 : catalog[id][1]===12 ? 2 : 1; }
   function draw() {
@@ -321,6 +324,19 @@ export function createShop(root, submit, picture) {
         if(id==='studio')studio.personal=0;
         switchTab(id);
       },pending);
+      const week=el('details','fish-board'),summary=el('summary','','每周生活回顾');
+      week.open=!!logView.weekOpen;
+      const pages=el('div','');
+      function showWeek(previous){
+        logView.previous=previous;
+        const change=el('button','',previous?'看本周':'看上周');
+        change.onclick=()=>showWeek(!previous);
+        pages.replaceChildren(change,...weekReview(state,now,previous).map(line=>el('p','',line)));
+      }
+      week.append(summary,pages);
+      week.ontoggle=()=>{logView.weekOpen=week.open;if(week.open)showWeek(logView.previous);};
+      if(week.open)showWeek(logView.previous);
+      grid.prepend(week);
       const shortcuts=el('div','moment-shortcuts');
       const feed=el('button','','她的朋友圈'),photos=el('button','','生活相册');
       if(unread){feed.dataset.unread=String(unread);feed.setAttribute('aria-label','她的朋友圈，'+unread+' 条未读');}

@@ -16,7 +16,7 @@ const live = {
   voice: ['voice','在准备语音'], chat: ['chat','在桌边想给你的回复'],
   diary: ['diary','正在写日记'], cover: ['voice','正在制作翻唱'], company: ['chat','还在桌边陪你'],
 };
-const scenes = ['reading','tea','rest','chat','voice','diary'];
+import {scenes,artKey,artFile} from './room-art.js';
 const fields = {fullness:'饱腹度',energy:'精力',mood:'心情',hygiene:'清洁度',longing:'思念值',inspiration:'灵感'};
 let rooms=null,light;
 const pictures=new Map(), retry=new Map();
@@ -36,10 +36,11 @@ function selectArt(next){
   light=next;
   for(const sheet of ['atlas','rooms']){
     if(sheet==='rooms'&&!(data.shop?.bond>=20))continue;
-    const id=sheet+'-'+next;
-    if(pictures.has(id)||Date.now()<retry.get(id))continue;
+    const id=artKey(sheet,next);
+    if(pictures.has(id)||fetching.has(id)||Date.now()<retry.get(id))continue;
+    if(sheet==='rooms'&&!pictures.has(artKey('atlas',next)))continue;
     sheetUrl(id).then(()=>{
-      if(!closing&&light===next)render();
+      if(!closing&&light===next){render();if(sheet==='atlas')void loadWardrobe();}
     }).catch(()=>{
       pictures.delete(id);retry.set(id,Date.now()+30000);
       if(!closing&&light===next)$('notice').textContent='插画加载失败，稍后自动重试。';
@@ -55,11 +56,11 @@ function selectArt(next){
 }
 let wardrobe=null,loadingWardrobe=false,retryAfter=0;
 async function loadWardrobe(){
-  if(wardrobe||loadingWardrobe||Date.now()<retryAfter)return;
+  if(closing||wardrobe||loadingWardrobe||Date.now()<retryAfter)return;
   loadingWardrobe=true;
   try{
     const bytes=atob(await api('/rest/v1/rpc/fish_wardrobe',{}));
-    if(!session)return;
+    if(!session||closing)return;
     wardrobe=URL.createObjectURL(new Blob([Uint8Array.from(bytes,v=>v.charCodeAt(0))],{type:'image/png'}));
     render();
   }catch{retryAfter=Date.now()+60000;$('notice').textContent='试衣图暂未加载，稍后自动重试。';}
@@ -84,6 +85,7 @@ setTownSource(id=>{
   return townArt.get(id);
 });
 async function privateArt(activity){
+  artFile(activity);
   const encoded=await api('/rest/v1/rpc/fish_painting',{activity});
   if(!session||!encoded)throw Error('missing image');
   const bytes=Uint8Array.from(atob(encoded),v=>v.charCodeAt(0));
@@ -144,6 +146,16 @@ async function api(route, body) {
     res.status === 403 ? '当前账号没有小屋权限。' : '暂时无法同步，请检查网络或小屋配置。');
   return route.startsWith('/storage/') ? res.blob() : res.json();
 }
+function scheduleRefresh(){
+  clearTimeout(timer);
+  if(closing||!data)return;
+  const r=data.shop?.relationship;
+  const waiting=Object.values(r?.moments?.posts||{}).some(p=>p.comments?.some(c=>c.state==='pending'&&data.now-c.at<90000));
+  timer=setTimeout(async()=>{
+    if(!document.hidden)await visit();
+    scheduleRefresh();
+  },waiting?5000:30000);
+}
 async function syncRoom(pat,order) {
   if(!session||closing)return 'busy';
   try {
@@ -162,10 +174,17 @@ async function syncRoom(pat,order) {
       $('reply').textContent = data.rewarded ? (rest ? '唔……蹭蹭你的手。' : '嘿嘿，再靠近一点。') + ' ♡ +1' + (data.bonus ? ' 贝壳 +2' : '') : '头发要揉乱啦，等一会儿再来嘛。';
       clearTimeout(message); message = setTimeout(()=>{ $('reply').textContent=''; },4000);
     }
-    void loadWardrobe();
+    if(pictures.has(artKey('atlas',light)))void loadWardrobe();
+    scheduleRefresh();
     if(order)return data.status;
   } catch (e) {
-    if (order) throw e;
+    if(order){
+      if(data&&!closing){
+        $('notice').textContent='未确认操作结果，正在重新读取小屋。';
+        clearTimeout(timer);timer=setTimeout(()=>{if(!closing)void visit().finally(scheduleRefresh);},2000);
+      }
+      throw e;
+    }
     $('notice').textContent = data && !image ? '插画暂未加载，请检查私有存储。' :
       (data ? '显示上次记录。' : '') + (e.name === 'Error' ? e.message : '网络连接中断，请稍后重试。');
   }
@@ -177,14 +196,14 @@ $('login').onsubmit = async event => {
   try {
     session = await api('/auth/v1/token?grant_type=password',{email:$('email').value.trim(),password:$('password').value});
     await visit(false,document.hidden?null:{action:'arrival',item:'',expected:0});
-    if (data) timer = setInterval(()=>{ if (!document.hidden) visit(); },30000);
+    if (data) scheduleRefresh();
     else session = null;
   } catch { $('notice').textContent = '开门失败，请检查网络、邮箱或密码。'; }
   finally { $('password').value = ''; $('enter').disabled = false; }
 };
 $('pat').onclick = ()=>visit(true);
 $('exit').onclick = async () => {
-  closing=true;clearInterval(timer);
+  closing=true;clearTimeout(timer);
   $('home').hidden = true;
   for(const art of townArt.values())art.then(url=>URL.revokeObjectURL(url)).catch(()=>{});
   townArt.clear();
