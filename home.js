@@ -176,7 +176,7 @@ $('login').onsubmit = async event => {
   $('notice').textContent = '正在开门…';
   try {
     session = await api('/auth/v1/token?grant_type=password',{email:$('email').value.trim(),password:$('password').value});
-    await visit();
+    await visit(false,document.hidden?null:{action:'arrival',item:'',expected:0});
     if (data) timer = setInterval(()=>{ if (!document.hidden) visit(); },30000);
     else session = null;
   } catch { $('notice').textContent = '开门失败，请检查网络、邮箱或密码。'; }
@@ -198,4 +198,4 @@ $('exit').onclick = async () => {
       signal:AbortSignal.timeout(3000),redirect:'error'});
   } finally { location.reload(); }
 };
-document.addEventListener('visibilitychange',()=>{ if (!document.hidden && data) visit(); });
+document.addEventListener('visibilitychange',()=>{ if (!document.hidden && data) visit(false,{action:'arrival',item:'',expected:0}).catch(()=>visit()); });

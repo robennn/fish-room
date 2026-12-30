@@ -1,5 +1,5 @@
 import {personalLine} from './room-personal.js';
-import {meeting} from './room-residents.js';
+import {meeting,pairLine} from './room-residents.js';
 import {visitText} from './room-town.js';
 import {clock,modes} from './room-company.js';
 import {interests} from './room-studio.js';
@@ -42,7 +42,7 @@ export function dayLog(shop,now,day=storyDay(now)){
   }
   for(const v of r.town?.history||[]){
     add(v.at,'小镇',visitText(v),'town');
-    if(v.chapter)add(v.at,'相遇',meeting(v.person,v.chapter),'town');
+    if(v.chapter)add(v.at,'相遇',meeting(v.person,v.chapter)+pairLine(v.pair,v.step),'town');
     add(v.back,'小镇',v.mode==='gift'?'挑好礼物建议 · 海边明信片':'逛完小镇回家','town');
   }
   for(const [at,key,id] of r.lifeEvents||[]){

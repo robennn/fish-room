@@ -681,3 +681,17 @@ body.treasure-view .stats{display:none}
 .personal-body summary{cursor:pointer;color:#27645f;font-weight:600}
 .personal-body details p{margin:8px 0}
 .personal-choices{display:flex;flex-wrap:wrap;gap:8px}
+
+.shell-shop .moment-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr))}
+.shell-shop .moment-shortcuts button{padding-inline:4px}
+.fish-board,.board-welcome{grid-column:1/-1;min-width:0}
+.fish-board{padding:12px;line-height:1.65;color:#31506a}
+.fish-board small{display:block;color:#556e81}
+.fish-board textarea{display:block;box-sizing:border-box;width:100%;margin-top:12px;border:1px solid #a1c5d5;border-radius:12px;background:#fff;padding:12px;font:inherit;color:inherit;resize:vertical}
+.fish-board button{margin:6px 6px 0 0;border:1px solid #abcbd9;background:#fff;color:#235f72;padding:7px 12px;border-radius:15px;cursor:pointer}
+.fish-board button[aria-pressed=true]{background:#286979;color:white;opacity:1}
+.fish-board article,.board-welcome,.board-prefs,.fish-board details{margin:12px 0;padding:14px;border-radius:14px;background:#e8f5fa}
+.fish-board article{background:#fff9ea;border-left:4px solid #ebcb90;overflow-wrap:anywhere}
+.fish-board p{white-space:pre-wrap;margin:4px 0 10px}
+.fish-board audio{max-width:100%}
+.friendship{padding:10px;background:#fff6e6;border-radius:10px}

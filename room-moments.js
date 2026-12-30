@@ -1,7 +1,7 @@
 import {chapter as serialChapter} from './room-personal.js';
 import {roomLight,dayPeriod} from './room-weather.js';
 import {places} from './room-town.js';
-import {residents,meeting} from './room-residents.js';
+import {residents,meeting,pairLine} from './room-residents.js';
 import {routes} from './room-travel.js';
 import {blooms,items} from './room-values.js';
 import {recipe} from './room-kitchen.js';
@@ -33,7 +33,7 @@ const shared={
 };
 export const replies=['','好喜欢这张','下次一起呀','抱抱你'];
 export const answers=['','那就多看一眼，嘿嘿。','好呀，有你在就更好啦。','接住！再回你一个。'];
-function describe([at,type,key,id,chapter,mode]){
+function describe([at,type,key,id,chapter,mode,link,step]){
   if(type==='serial'){
     const c=serialChapter({volume:key,stage:id,pick:chapter});
     if(c)return ['日常','小屋','atlas',id===4?5:0,'《'+c.name+'》第 '+(id+1)+' 天 · '+c.text];
@@ -51,7 +51,7 @@ function describe([at,type,key,id,chapter,mode]){
   }
   if(type==='town'&&places[key]){
     const p=places[key],person=residents[id];
-    const story=person?.place===key&&meeting(id,chapter);
+    const story=person?.place===key&&(pairLine(link,step)||meeting(id,chapter));
     const note=mode==='pair'?'和你一起逛'+p.name+'。':mode==='gift'?'来这里帮你挑一份礼物。':'来'+p.name+'，想'+p.action+'。';
     return ['小镇',p.name,'town',key,story?(mode==='pair'?note:'')+story:note,story?person:null];
   }

@@ -21,16 +21,43 @@ export function meeting(person,n){
   if(!p||!Number.isInteger(n)||n<1)return '';
   return p.stories[n<=5?n-1:5+(n-6)%2];
 }
+const pairs=[
+  [[0,1],'花瓣借书证',[
+    '小满想办压花读书会，托我约阿栞一起挑书。',
+    '阿栞说旧书不能夹鲜花，小满听成了读书会办不成。',
+    '我把两人约到一起。原来阿栞已经裁好透明书签袋，正等小满的花瓣。',
+    '读书会散场后，小满和阿栞交换了第一张花瓣借书证，约好每月一起选书。']],
+  [[2,5],'靠窗的试吃席',[
+    '麦麦请林姨当新品的第一位试吃员，我帮忙画了张邀请卡。',
+    '林姨只吃了一小口就把面包包起来，麦麦悄悄问我，是不是烤硬了。',
+    '林姨拿出两只小袋子给我看。原来她想把另一半带给老朋友尝尝。',
+    '麦麦把新面包做成一对小圆包。林姨说，以后靠窗这桌就叫试吃席。']],
+  [[3,4],'橘猫的肖像',[
+    '栗子托我问颜颜，愿不愿意给店里的橘猫画一张像。',
+    '颜颜交来一张空椅子的画。栗子以为她忘了主角，有点失落。',
+    '我把画翻过来，背面贴着一只剪纸橘猫。颜颜说它想坐哪儿就坐哪儿。',
+    '栗子和颜颜一起给纸猫做了六个小场景，我投给了那张晒太阳的窗台。']]
+];
+export function pairLine(pair,step){
+  return pairs[pair]?.[2][step-1]||'';
+}
+export function friendship(town,id){
+  const i=pairs.findIndex(([ids])=>ids.includes(Number(id)));
+  const n=town?.links?.[i]?.step;
+  if(!n||!pairLine(i,n))return '';
+  const [ids,title]=pairs[i];
+  return ids.map(j=>residents[j].name).join('和')+' · '+title+' · '+['邀约','误会','说开了','好朋友'][n-1]+'（'+n+'/4）'+pairLine(i,n);
+}
 export function residentReply(shop,text){
   const town=shop?.relationship?.town;
   const p=residents.find(p=>text.includes(p.name));
   if(!p||text.length>15||!/(最近怎么样|熟吗|是谁|上次.*做了什么|认识吗|最近在干嘛)[？?呀啊呢]*$/.test(text))return '';
   const f=town?.friends?.[p.id];
-  return f?'我和'+p.name+'已经见过 '+f.count+' 天啦。上次见面，'+meeting(p.id,f.count):'还没正式认识'+p.name+'呢。';
+  return f?'我和'+p.name+'已经见过 '+f.count+' 天啦。上次见面，'+meeting(p.id,f.count)+friendship(town,p.id):'还没正式认识'+p.name+'呢。';
 }
 export function residentHint(shop){
   const friends=Object.entries(shop?.relationship?.town?.friends||{}).filter(([id])=>residents[id]);
   if(!friends.length)return '';
   return '小镇虚拟居民，只有聊到时才提，不当成现实联系人，不虚构后续。'+friends.map(([id,f])=>
-    residents[id].name+'（'+relation(f.count)+'）上次：'+meeting(id,f.count)).join('');
+    residents[id].name+'（'+relation(f.count)+'）上次：'+meeting(id,f.count)+friendship(shop.relationship.town,id)).join('');
 }

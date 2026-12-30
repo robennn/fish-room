@@ -75,7 +75,7 @@ export function drawTown(grid,shop,at,view,go,act,here=whereabouts(shop,at)){
   retry.onclick=load;panel.append(retry);load();
 }
 
-import {residents,relation,meeting} from './room-residents.js';
+import {residents,relation,meeting,friendship} from './room-residents.js';
 let portraits;
 function portraitSheet(){
   return portraits??=source('residents').then(async url=>{
@@ -159,6 +159,8 @@ export function residentBook(shop,at,view){
     info.replaceChildren(el('strong','',p.name+' · '+p.job),el('p','',p.description),el('small','','常在'+places[p.place].name));
     if(!f){info.append(el('p','','还没有见过面。'));return;}
     info.append(el('p','',relation(f.count)+' · 相遇 '+f.count+' 天 · 认识 '+(1+Math.floor((at+28800000)/86400000)-f.first)+' 天'));
+    const story=friendship(town,id);
+    if(story)info.append(el('p','friendship',story));
     const rows=town.history.filter(v=>v.person===id).reverse();
     if(!rows.length)info.append(el('p','',meeting(id,f.count)));
     for(const v of rows.slice(0,5)){

@@ -41,13 +41,14 @@ import { items, decorCatalog, placedDecor } from './room-values.js';
 
 const labels = {energy:'精力',fullness:'饱腹',hygiene:'清洁',inspiration:'灵感',mood:'心情'};
 const catalog = {tea:['🧋',6],cake:['🍰',8],soap:['🫧',8],pencils:['🖍️',12],flowers:['💐',12],whale:['🐳',24]};
-const errors = { moment_full:'已收藏 60 条，请先取消一条再试。', ...townErrors, cafe_short:'店金不足，等下场结算后再升级吧。',cafe_max:'已升到最高级啦。',out_of_season:'这期故事已经结束，已更新日历。',recorded:'已经选过啦，纪念卡收好了。',running:'已经在陪伴中，请先结束这次陪伴。', finished:'这次陪伴已结束，请查看日历。', sealed:'已经有一封信在等你了。',written:'这张卡已经写过回信啦。',too_soon:'还没到拆信时间哦。', tasted:'这道点心已收录啦。', old_menu:'菜单已换新，请刷新再试。', lit:'今天的星图已经收录，奖励只领一次哦。', wrong_sky:'星图已变化，请刷新再试。', paid:'今天已经给过零花钱了。', bad_date:'请选择 1900 年起至今天的有效日期。', bond_locked:'亲密度还没达到这一章。', together_done:'今天已经约会过啦，明天再来吧。', bad_name:'请用 1～8 个汉字、字母或数字取名。', no_cat:'请先给小猫取名。', cat_rest:'让小猫歇一会儿吧。', early:'还没到奇遇地点。', home:'已经到家啦，可以打开行囊了。', pending:'先陪她走完这一趟，回来打开行囊吧。', limit:'今天的两趟旅行都出发了，明天再来吧。', away:'还在路上，等她回来再打开吧。', occupied:'已有一盆花在生长。', watered:'这盆花已经帮忙浇过了。', bloomed:'花已经开啦。', growing:'还没到开花的时候。', owned:'这件家具已经有了。', locked:'还没解锁这件摆设。', busy:'小屋正在同步，稍后再试。', stale:'背包刚有变化，已更新，请重新选择。', claimed:'今天已经领过了。', poor:'贝壳不够啦。', empty:'背包里没有这件礼物。', full:'这件礼物已经有 99 件啦。' };
+const errors = { note_limit:'今天 8 次回笺机会用完啦。',note_full:'留言板贴满了，请先移除一张。', moment_full:'已收藏 60 条，请先取消一条再试。', ...townErrors, cafe_short:'店金不足，等下场结算后再升级吧。',cafe_max:'已升到最高级啦。',out_of_season:'这期故事已经结束，已更新日历。',recorded:'已经选过啦，纪念卡收好了。',running:'已经在陪伴中，请先结束这次陪伴。', finished:'这次陪伴已结束，请查看日历。', sealed:'已经有一封信在等你了。',written:'这张卡已经写过回信啦。',too_soon:'还没到拆信时间哦。', tasted:'这道点心已收录啦。', old_menu:'菜单已换新，请刷新再试。', lit:'今天的星图已经收录，奖励只领一次哦。', wrong_sky:'星图已变化，请刷新再试。', paid:'今天已经给过零花钱了。', bad_date:'请选择 1900 年起至今天的有效日期。', bond_locked:'亲密度还没达到这一章。', together_done:'今天已经约会过啦，明天再来吧。', bad_name:'请用 1～8 个汉字、字母或数字取名。', no_cat:'请先给小猫取名。', cat_rest:'让小猫歇一会儿吧。', early:'还没到奇遇地点。', home:'已经到家啦，可以打开行囊了。', pending:'先陪她走完这一趟，回来打开行囊吧。', limit:'今天的两趟旅行都出发了，明天再来吧。', away:'还在路上，等她回来再打开吧。', occupied:'已有一盆花在生长。', watered:'这盆花已经帮忙浇过了。', bloomed:'花已经开啦。', growing:'还没到开花的时候。', owned:'这件家具已经有了。', locked:'还没解锁这件摆设。', busy:'小屋正在同步，稍后再试。', stale:'背包刚有变化，已更新，请重新选择。', claimed:'今天已经领过了。', poor:'贝壳不够啦。', empty:'背包里没有这件礼物。', full:'这件礼物已经有 99 件啦。' };
 function el(tag, cls, text='') {
   const node=document.createElement(tag);
   node.className=cls; node.textContent=text;
   if(tag==='button') node.type='button';
   return node;
 }
+import {drawBoard,welcome} from './shop-board.js';
 export function createShop(root, submit, picture) {
   let state, tab='log', busy=false, rendered, scene, trial=null;
   const top=el('div','shell-top'), wallet=el('strong',''), claim=el('button','shell-claim');
@@ -118,7 +119,7 @@ export function createShop(root, submit, picture) {
   const lights=el('div','pair-lights','✧ ︶ ☆ ︶ ✧ ︶ ☾ ︶ ✧ ︶ ☆ ︶ ✧');
   lights.setAttribute('aria-label','陪伴三十小时 · 窗边星灯');
   const log=el('button','','生活记录'),logView={};
-  const timeline={};
+  const timeline={},boardDraft={};let voices;
   function openTimeline(mode,filter='全部'){
     Object.assign(timeline,{mode,focus:null,respond:null,page:0,filter});
     switchTab('log');
@@ -194,6 +195,8 @@ export function createShop(root, submit, picture) {
         feedback.textContent=action==='adopt'?item+'，欢迎回家！':'以后就叫你'+item+'啦。';
       }
       else if(action==='personal')feedback.textContent=({save:'小镇购物已暂停。',spend:'她会按需要挑选小物。',hold:'咖啡馆分成已暂停。',share:'从下次符合条件的营业起分成。'})[item]||'你选的那一页，她已经夹好啦。';
+      else if(action==='note_add'){boardDraft.value='';rendered=null;draw();feedback.textContent='贴好啦，等她有空来读。';}
+      else if(action.startsWith('note_')||action==='share_mode')feedback.textContent='留言板已更新。';
       else if(action==='moment_read')feedback.textContent='已读状态已同步。';
       else if(action==='moment'){
         if(item[13]==='+'){
@@ -243,7 +246,7 @@ export function createShop(root, submit, picture) {
       else if(action==='buy') feedback.textContent=items[item][0]+'已装进背包。';
       else feedback.textContent='「'+items[item][3]+'」  ♡ +'+bond(item);
       return status;
-    } catch { feedback.textContent=action.startsWith('moment')?'未确认是否已同步，请先刷新查看。':'暂时无法确认结果，请刷新后查看背包。'; }
+    } catch { feedback.textContent=(action.startsWith('moment')||action.startsWith('note_'))?'未确认是否已同步，请先刷新查看。':'暂时无法确认结果，请刷新后查看背包。'; }
     finally { busy=false; root.inert=false; }
   }
   function bond(id) { return catalog[id][1]===24 ? 3 : catalog[id][1]===12 ? 2 : 1; }
@@ -285,7 +288,8 @@ export function createShop(root, submit, picture) {
     if(fitting.mode===look.mode)delete fitting.mode;
     const away=trip&&now<trip.back;
     const encounter=away&&trip.event!=null&&!trip.choice&&now>=trip.at+(trip.back-trip.at)/3;
-    const key=JSON.stringify([tab,tab==='decor'&&(picture.src||picture.style.backgroundImage),tab==='log'&&timeline.mode,tab==='log'&&!!picture.src,!!away,!!encounter,story?.stage,story?.choose,locationId,roomAtlas,tab==='cafe'&&shift(now).at,nextKey,calendar.date,look.season,trial,scene,shopTag||state,packageInfo?.clue,notes,timeKey,ready,!!run,tab==='company'&&Math.floor((now+28800000)/86400000)]);
+    const board=state.relationship?.board,greeting=welcome(board,now);
+    const key=JSON.stringify([tab,greeting,voices?.[0]?.at,tab==='decor'&&(picture.src||picture.style.backgroundImage),tab==='log'&&timeline.mode,tab==='log'&&!!picture.src,!!away,!!encounter,story?.stage,story?.choose,locationId,roomAtlas,tab==='cafe'&&shift(now).at,nextKey,calendar.date,look.season,trial,scene,shopTag||state,packageInfo?.clue,notes,timeKey,ready,!!run,tab==='company'&&Math.floor((now+28800000)/86400000)]);
     if(key===rendered || (tab==='log' && timeline.mode && !busy && grid.querySelector('textarea:focus')) || ((tab==='cat'||tab==='bond') && !busy && grid.querySelector('input:focus'))) return;
     rendered=key;
     wallet.textContent='🐚  '+state.shells+' 枚贝壳';
@@ -309,6 +313,7 @@ export function createShop(root, submit, picture) {
     help.hidden=!['store','bag'].includes(tab);
     grid.replaceChildren();
     if(tab==='log'){
+      if(timeline.mode==='board')return drawBoard(grid,board,boardDraft,act,()=>openTimeline(null),voices);
       if(timeline.mode)return momentPanel(grid,state,now,timeline,act,picture,()=>openTimeline(null));
       const logBody=el('div','moment-log-body');grid.append(logBody);
       drawLog(logBody,d=>dayLog(state,now,d),storyDay(now),logView,id=>{
@@ -320,7 +325,12 @@ export function createShop(root, submit, picture) {
       const feed=el('button','','她的朋友圈'),photos=el('button','','生活相册');
       if(unread){feed.dataset.unread=String(unread);feed.setAttribute('aria-label','她的朋友圈，'+unread+' 条未读');}
       feed.onclick=()=>openTimeline('feed');photos.onclick=()=>openTimeline('photos');
-      shortcuts.append(feed,photos);grid.prepend(shortcuts);return;
+      const boardBtn=el('button','','留言板');
+      const fresh=board?.notes?.filter(n=>n.fresh).length;
+      if(fresh)boardBtn.dataset.unread=String(fresh);
+      boardBtn.onclick=()=>openTimeline('board');
+      shortcuts.append(feed,photos,boardBtn);grid.prepend(shortcuts);
+      if(greeting)grid.prepend(el('p','board-welcome',greeting));return;
     }
     if(tab==='story')return drawStory(grid,state,now,act,value=>{
       switchTab(value);grid.scrollIntoView({block:'start'});
@@ -368,7 +378,8 @@ export function createShop(root, submit, picture) {
       grid.append(cell);
     }
   }
-  return (stateValue,currentScene,at=Date.now(),localNotes={},wardrobeSrc='/room/wardrobe.png',space,src='/room/rooms.png',title='',scheduled,version)=>{
+  return (stateValue,currentScene,at=Date.now(),localNotes={},wardrobeSrc='/room/wardrobe.png',space,src='/room/rooms.png',title='',scheduled,version,recordings)=>{
+    voices=recordings;
     shopTag=version;
     routine=scheduled;activityTitle=title;
     locationId=space;roomAtlas=src;showSpace(space,src);
